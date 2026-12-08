@@ -1,0 +1,42 @@
+[
+ {
+  "Theme": "AGV & despatch",
+  "Issues": 2
+ },
+ {
+  "Theme": "Air lines",
+  "Issues": 4
+ },
+ {
+  "Theme": "Film & splice",
+  "Issues": 4
+ },
+ {
+  "Theme": "Master data",
+  "Issues": 2
+ },
+ {
+  "Theme": "Material supply",
+  "Issues": 6
+ },
+ {
+  "Theme": "Other / one-off",
+  "Issues": 38
+ },
+ {
+  "Theme": "Pilz safety PLC",
+  "Issues": 4
+ },
+ {
+  "Theme": "Product quality",
+  "Issues": 7
+ },
+ {
+  "Theme": "Vision / date code",
+  "Issues": 4
+ },
+ {
+  "Theme": "WRS drain",
+  "Issues": 2
+ }
+]

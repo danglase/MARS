@@ -1,0 +1,96 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Who creates tickets - top 10 accounts, shared logins emphasised. Fields: Tickets[Created By], Tickets[Raised On Shared Account], [Tickets].",
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "window": [
+        {
+          "op": "row_number",
+          "as": "Rank"
+        }
+      ],
+      "sort": [
+        {
+          "field": "Tickets",
+          "order": "descending"
+        }
+      ]
+    },
+    {
+      "filter": "datum.Rank <= 10"
+    },
+    {
+      "calculate": "datum['Raised On Shared Account'] === true || datum['Raised On Shared Account'] === 'True' ? 'Shared login' : 'Named person'",
+      "as": "Account"
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "Created By",
+      "type": "nominal",
+      "sort": {
+        "field": "Tickets",
+        "op": "sum",
+        "order": "descending"
+      },
+      "axis": {
+        "grid": false
+      }
+    },
+    "x": {
+      "field": "Tickets",
+      "type": "quantitative",
+      "axis": {
+        "tickCount": 4,
+        "grid": true,
+        "format": "d",
+        "domain": false
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "tooltip": true,
+        "height": {
+          "band": 0.62
+        }
+      },
+      "encoding": {
+        "color": {
+          "field": "Account",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Shared login",
+              "Named person"
+            ],
+            "range": [
+              "#0000A0",
+              "#C9C9D6"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 6,
+        "fontWeight": 600
+      },
+      "encoding": {
+        "text": {
+          "field": "Tickets"
+        }
+      }
+    }
+  ]
+}

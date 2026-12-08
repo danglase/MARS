@@ -1,0 +1,141 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Where each recurring theme lands. Sequential single-hue Mars-blue ramp. Fields: Tickets[Theme], DimAsset[Department], [Issues].",
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "filter": "datum.Theme !== 'Other / one-off' && datum.Theme !== 'n/a (inspection)'"
+    },
+    {
+      "joinaggregate": [
+        {
+          "op": "max",
+          "field": "Issues",
+          "as": "MaxIssues"
+        }
+      ]
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "Theme",
+      "type": "nominal",
+      "axis": {
+        "grid": false,
+        "domain": false,
+        "labelLimit": 160
+      }
+    },
+    "x": {
+      "field": "Department",
+      "type": "nominal",
+      "axis": {
+        "orient": "top",
+        "labelAngle": 0,
+        "grid": false,
+        "domain": false
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "rect",
+        "cornerRadius": 4,
+        "stroke": "#FFFFFF",
+        "strokeWidth": 2,
+        "tooltip": true
+      },
+      "encoding": {
+        "color": {
+          "field": "Issues",
+          "type": "quantitative",
+          "legend": null,
+          "scale": {
+            "range": [
+              "#DCDCF3",
+              "#0000A0"
+            ],
+            "zero": false
+          }
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "fontWeight": 600
+      },
+      "encoding": {
+        "text": {
+          "field": "Issues"
+        },
+        "color": {
+          "condition": {
+            "test": "datum.Issues / datum.MaxIssues > 0.45",
+            "value": "#FFFFFF"
+          },
+          "value": "#1A1A40"
+        }
+      }
+    }
+  ],
+  "config": {
+    "autosize": {
+      "type": "fit",
+      "contains": "padding"
+    },
+    "background": "transparent",
+    "padding": {
+      "top": 6,
+      "right": 8,
+      "bottom": 4,
+      "left": 4
+    },
+    "font": "Segoe UI",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "title": null,
+      "labelColor": "#5A5A7A",
+      "labelFontSize": 11,
+      "labelPadding": 6,
+      "domainColor": "#E4E4F0",
+      "gridColor": "#E4E4F0",
+      "gridWidth": 1,
+      "ticks": false
+    },
+    "axisY": {
+      "domain": false
+    },
+    "legend": {
+      "title": null,
+      "orient": "top",
+      "direction": "horizontal",
+      "labelColor": "#1A1A40",
+      "labelFontSize": 11,
+      "symbolType": "square",
+      "symbolSize": 110,
+      "symbolStrokeWidth": 0,
+      "columnPadding": 14,
+      "offset": 6
+    },
+    "bar": {
+      "cornerRadiusEnd": 4
+    },
+    "line": {
+      "strokeWidth": 2,
+      "strokeCap": "round",
+      "strokeJoin": "round"
+    },
+    "text": {
+      "color": "#1A1A40",
+      "fontSize": 11
+    }
+  }
+}
