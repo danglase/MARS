@@ -1,14 +1,19 @@
 // ============================================================================
 // MEASURES  -  paste into DAX query view and add them to the model in one go
+// One measure table per report page: _Overview, _Action, _Trends, _DataHealth.
+// Measures every page needs (Tickets, Event Reports, Issues, As Of Date) live
+// in _Overview; DAX finds a measure by name whichever table holds it.
 //
-// 1. Create the home table first: Home > Enter data, name it "_Measures",
-//    Load. (Delete its "Column1" after the measures are in.)
+// 1. Create the four tables first: Home > Enter data, name it "_Overview",
+//    Load; repeat for _Action, _Trends, _DataHealth. (Delete each "Column1"
+//    after the measures are in.)
 // 2. View > DAX query view > New query. Paste this whole file.
 // 3. Click "Update model: Add 35 new measures" (the grey link above DEFINE),
 //    or click Run first to check the numbers in the EVALUATE result
 //    against Data/expected-values.txt.
-// 4. Display folders and number formats (%, 0) can't be set from a query:
-//    set them in Model view (multi-select measures > Properties > Display folder).
+// 4. Number formats can't be set from a query: set the two % measures to
+//    Percentage in Model view. _Overview is big enough for display folders
+//    (Base, Tiles, Formatting, marked below); the other tables don't need them.
 //
 // Model:  DimDate[Date]  1 --* Tickets[Created Date]   (active)
 //         DimDate[Date]  1 --* Tickets[Due Date]       (INACTIVE, used via USERELATIONSHIP)
@@ -20,113 +25,98 @@
 // excluded from issue KPIs and only shown on the Data Health page.
 // ============================================================================
 DEFINE
-    // ===== Display folder: Base =====
-    MEASURE '_Measures'[As Of Date] = MAX ( ReportInfo[As Of Date] )
+    // ================================================= _Overview
+    // ----- display folder: Base
+    MEASURE '_Overview'[As Of Date] = MAX ( ReportInfo[As Of Date] )
 
-    MEASURE '_Measures'[Tickets] = COUNTROWS ( Tickets )
+    MEASURE '_Overview'[Tickets] = COUNTROWS ( Tickets )
 
-    MEASURE '_Measures'[Event Reports] =
+    MEASURE '_Overview'[Event Reports] =
     CALCULATE ( [Tickets], Tickets[Ticket Type] = "Event Report" )
 
-    MEASURE '_Measures'[Abnormalities] =
-    CALCULATE ( [Tickets], Tickets[Ticket Type] = "Abnormality" )
-
-    MEASURE '_Measures'[Issues] =
+    MEASURE '_Overview'[Issues] =
     CALCULATE ( [Tickets], Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
 
-    MEASURE '_Measures'[Inspections Logged] =
-    CALCULATE ( [Tickets], Tickets[Ticket Type] = "Scheduled Inspection" )
-
-    // ===== Display folder: Overdue =====
+    // ----- display folder: Tiles
     // Overdue = due date before the as-of date (Days Overdue is set in Power Query
     // from pAsOfDate), so these stay right if pAsOfDate moves to today.
     // At the 14 Feb extract this matches Status = "Overdue" exactly (17 ERs).
-    MEASURE '_Measures'[Overdue ERs] =
+    MEASURE '_Overview'[Overdue ERs] =
     CALCULATE ( [Event Reports], Tickets[Days Overdue] > 0 )
 
-    MEASURE '_Measures'[% ERs Overdue] =
+    MEASURE '_Overview'[% ERs Overdue] =
     DIVIDE ( [Overdue ERs], [Event Reports] )
 
-    MEASURE '_Measures'[Avg Days Overdue] =
+    MEASURE '_Overview'[Avg Days Overdue] =
     CALCULATE ( AVERAGE ( Tickets[Days Overdue] ), Tickets[Ticket Type] = "Event Report" )
 
-    MEASURE '_Measures'[Max Days Overdue] =
+    MEASURE '_Overview'[Max Days Overdue] =
     CALCULATE ( MAX ( Tickets[Days Overdue] ), Tickets[Ticket Type] = "Event Report" )
 
     // Overdue AND nobody has written anything on the ticket -> escalate these first
-    MEASURE '_Measures'[Overdue - No Update] =
+    MEASURE '_Overview'[Overdue - No Update] =
     CALCULATE ( [Overdue ERs], Tickets[Has Update Comment] = FALSE () )
 
     // Overdue but has an update -> likely a "close it out / reset the due date" admin job
-    MEASURE '_Measures'[Overdue - Has Update] =
+    MEASURE '_Overview'[Overdue - Has Update] =
     CALCULATE ( [Overdue ERs], Tickets[Has Update Comment] = TRUE () )
 
-    MEASURE '_Measures'[Due Next 7 Days] =
+    MEASURE '_Overview'[Due Next 7 Days] =
     CALCULATE ( [Issues], Tickets[Due Next 7 Days] = TRUE () )
 
-    MEASURE '_Measures'[High Priority Open] =
+    MEASURE '_Overview'[High Priority Open] =
     CALCULATE ( [Event Reports], Tickets[Priority] = "High" )
 
-    // ===== Display folder: Weekly flow =====
     // New ERs raised in the as-of week (Mon -> as-of date) vs previous full week.
     // REMOVEFILTERS ( DimDate ) so the Week slicer can't blank these tiles.
-    MEASURE '_Measures'[New ERs This Week] =
+    MEASURE '_Overview'[New ERs This Week] =
     CALCULATE ( [Event Reports], REMOVEFILTERS ( DimDate ), DimDate[Weeks From As-Of] = 0 )
 
-    MEASURE '_Measures'[New ERs Last Week] =
+    MEASURE '_Overview'[New ERs Last Week] =
     CALCULATE ( [Event Reports], REMOVEFILTERS ( DimDate ), DimDate[Weeks From As-Of] = -1 )
 
-    MEASURE '_Measures'[New ERs Prior 4 Wk Avg] =
+    MEASURE '_Overview'[New ERs Prior 4 Wk Avg] =
     DIVIDE ( CALCULATE ( [Event Reports], REMOVEFILTERS ( DimDate ), DimDate[Weeks From As-Of] IN { -1, -2, -3, -4 } ), 4 )
 
-    // ERs whose DUE DATE falls in the period on the axis (uses the inactive relationship)
-    MEASURE '_Measures'[ERs Due] =
-    CALCULATE ( [Event Reports], USERELATIONSHIP ( DimDate[Date], Tickets[Due Date] ) )
-
-    MEASURE '_Measures'[Avg Age (days)] =
-    CALCULATE ( AVERAGE ( Tickets[Age (days)] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
-
-    MEASURE '_Measures'[Abnormalities Without Due Date] =
-    CALCULATE ( [Abnormalities], ISBLANK ( Tickets[Due Date] ) )
-
-    // ===== Display folder: Improvement =====
-    MEASURE '_Measures'[Safety-Flagged Issues] =
-    CALCULATE ( [Issues], Tickets[People Safety Flag] = TRUE () )
-
-    // A theme is "recurring" when 2+ issues share it (Other / one-off excluded)
-    MEASURE '_Measures'[Recurring Theme Issues] =
-    SUMX (
-        EXCEPT ( VALUES ( Tickets[Theme] ), { "Other / one-off" } ),
-        VAR n = [Issues]
-        RETURN IF ( n >= 2, n )
-    )
-
-    MEASURE '_Measures'[Areas Affected] =
-    CALCULATE ( DISTINCTCOUNT ( Tickets[Area] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
-
-    // ===== Display folder: Data health =====
-    MEASURE '_Measures'[ERs Priority Not Set] =
-    CALCULATE ( [Event Reports], Tickets[Priority] = "Not set" )
-
-    MEASURE '_Measures'[% Raised On Shared Account] =
-    DIVIDE ( CALCULATE ( [Tickets], Tickets[Raised On Shared Account] = TRUE () ), [Tickets] )
-
-    MEASURE '_Measures'[Days Since Last Update (avg)] =
-    CALCULATE ( AVERAGE ( Tickets[Days Since Update] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
-
-    // ===== Display folder: Formatting =====
+    // ----- display folder: Formatting
     // Card subtitle:  "Data as at 14 Feb 2024"
-    MEASURE '_Measures'[Subtitle As Of] =
+    MEASURE '_Overview'[Subtitle As Of] =
     "Data as at " & FORMAT ( [As Of Date], "d mmm yyyy" )
 
-    MEASURE '_Measures'[KPI Overdue Subtitle] =
+    MEASURE '_Overview'[KPI Overdue Subtitle] =
     FORMAT ( [% ERs Overdue], "0%" ) & " of ERs  |  avg " & FORMAT ( [Avg Days Overdue], "0" ) & " days late"
 
-    MEASURE '_Measures'[KPI New Subtitle] =
+    MEASURE '_Overview'[KPI New Subtitle] =
     "Last week " & [New ERs Last Week] & " vs 4-wk avg " & FORMAT ( [New ERs Prior 4 Wk Avg], "0.0" )
 
+    // Background tint for Days Overdue (critical ramp, text stays ink colour)
+    MEASURE '_Overview'[Days Overdue Colour] =
+    VAR d = MAX ( Tickets[Days Overdue] )
+    RETURN
+        SWITCH ( TRUE (), ISBLANK ( d ), BLANK (), d > 14, "#FFE2DB", d > 7, "#FFEEE9", "#FFF7F5" )
+
+    // Table helpers: conditional-format icons need numbers, so these return text
+    // (icon + word) and a matching font colour for Format > Cell elements > Font colour > Field value.
+    MEASURE '_Overview'[Update Label] =
+    IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "Yes", "! None" )
+
+    MEASURE '_Overview'[Update Colour] =
+    IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "#5A5A7A", "#FF3C14" )
+
+    // ================================================= _Action
+    // Dynamic title for the action list after slicing
+    MEASURE '_Action'[Action List Title] =
+    VAR a = IF ( ISFILTERED ( DimAsset[Area] ), CONCATENATEX ( VALUES ( DimAsset[Area] ), DimAsset[Area], ", " ), "All areas" )
+    RETURN
+        "Overdue & due-soon actions - " & a
+
+    MEASURE '_Action'[Status Label] =
+    VAR s = SELECTEDVALUE ( Tickets[Status] )
+    RETURN
+        SWITCH ( s, "Overdue", "● Overdue", "Work Started", "✓ Work started", s )
+
     // Status tokens (critical / serious / good). Always pair with an icon + the status word.
-    MEASURE '_Measures'[Status Colour] =
+    MEASURE '_Action'[Status Colour] =
     SWITCH (
         SELECTEDVALUE ( Tickets[Status] ),
         "Overdue", "#FF3C14",
@@ -135,30 +125,46 @@ DEFINE
         "#8A8AA8"
     )
 
-    // Background tint for Days Overdue (critical ramp, text stays ink colour)
-    MEASURE '_Measures'[Days Overdue Colour] =
-    VAR d = MAX ( Tickets[Days Overdue] )
-    RETURN
-        SWITCH ( TRUE (), ISBLANK ( d ), BLANK (), d > 14, "#FFE2DB", d > 7, "#FFEEE9", "#FFF7F5" )
+    // ================================================= _Trends
+    // ERs whose DUE DATE falls in the period on the axis (uses the inactive relationship)
+    MEASURE '_Trends'[ERs Due] =
+    CALCULATE ( [Event Reports], USERELATIONSHIP ( DimDate[Date], Tickets[Due Date] ) )
 
-    // Dynamic title for the action list after slicing
-    MEASURE '_Measures'[Action List Title] =
-    VAR a = IF ( ISFILTERED ( DimAsset[Area] ), CONCATENATEX ( VALUES ( DimAsset[Area] ), DimAsset[Area], ", " ), "All areas" )
-    RETURN
-        "Overdue & due-soon actions - " & a
+    MEASURE '_Trends'[Avg Age (days)] =
+    CALCULATE ( AVERAGE ( Tickets[Age (days)] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
 
-    // Table helpers: conditional-format icons need numbers, so these return text
-    // (icon + word) and a matching font colour for Format > Cell elements > Font colour > Field value.
-    MEASURE '_Measures'[Update Label] =
-    IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "Yes", "! None" )
+    // A theme is "recurring" when 2+ issues share it (Other / one-off excluded)
+    MEASURE '_Trends'[Recurring Theme Issues] =
+    SUMX (
+        EXCEPT ( VALUES ( Tickets[Theme] ), { "Other / one-off" } ),
+        VAR n = [Issues]
+        RETURN IF ( n >= 2, n )
+    )
 
-    MEASURE '_Measures'[Update Colour] =
-    IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "#5A5A7A", "#FF3C14" )
+    MEASURE '_Trends'[Safety-Flagged Issues] =
+    CALCULATE ( [Issues], Tickets[People Safety Flag] = TRUE () )
 
-    MEASURE '_Measures'[Status Label] =
-    VAR s = SELECTEDVALUE ( Tickets[Status] )
-    RETURN
-        SWITCH ( s, "Overdue", "● Overdue", "Work Started", "✓ Work started", s )
+    MEASURE '_Trends'[Areas Affected] =
+    CALCULATE ( DISTINCTCOUNT ( Tickets[Area] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
+
+    // ================================================= _DataHealth
+    MEASURE '_DataHealth'[Abnormalities] =
+    CALCULATE ( [Tickets], Tickets[Ticket Type] = "Abnormality" )
+
+    MEASURE '_DataHealth'[Abnormalities Without Due Date] =
+    CALCULATE ( [Abnormalities], ISBLANK ( Tickets[Due Date] ) )
+
+    MEASURE '_DataHealth'[Inspections Logged] =
+    CALCULATE ( [Tickets], Tickets[Ticket Type] = "Scheduled Inspection" )
+
+    MEASURE '_DataHealth'[ERs Priority Not Set] =
+    CALCULATE ( [Event Reports], Tickets[Priority] = "Not set" )
+
+    MEASURE '_DataHealth'[% Raised On Shared Account] =
+    DIVIDE ( CALCULATE ( [Tickets], Tickets[Raised On Shared Account] = TRUE () ), [Tickets] )
+
+    MEASURE '_DataHealth'[Days Since Last Update (avg)] =
+    CALCULATE ( AVERAGE ( Tickets[Days Since Update] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
 
 // Check: should read 46, 17, 5, 17, 7, 6, 14, 10 (see Data/expected-values.txt)
 EVALUATE

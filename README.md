@@ -23,7 +23,7 @@ MARS/
 | `Data/tickets-dataset.csv` | Source extract (153 tickets, as at 14 Feb 2024) |
 | `Data/expected-values.txt` | Numbers every visual should show (for checking the .pbix) |
 | `Scripts/PowerQuery/*.m` | Parameters, theme rules, fact, dimensions. Paste into Advanced Editor |
-| `Scripts/DAX/measures.dax` | All DAX measures, grouped by display folder |
+| `Scripts/DAX/measures.dax` | All DAX measures as one DAX query view script, one measure table per page |
 | `Scripts/Deneb/*.json` | Deneb specs. Edit these directly, then `npm run deneb` to re-render the mock-up charts |
 | `Scripts/Theme/mars-er-theme.json` | Power BI report theme in the validated Mars palette |
 | `Images/Backgrounds/` | Page background PNGs (1280×720 at 2×) |

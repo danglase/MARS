@@ -54,12 +54,12 @@ Housekeeping:
 
 ## 3. Measures
 
-1. **Home > Enter data**, name the table `_Measures`, and load it.
+1. Make one measure table per page: **Home > Enter data**, name it `_Overview`, and load it. Repeat for `_Action`, `_Trends` and `_DataHealth`.
 2. **View > DAX query view > New query**. Paste all of `Scripts/DAX/measures.dax`.
 3. Click **Run** (Ctrl+F5). The result row at the bottom should read 46, 17, 5, 17, 7, 6, 14, 10.
-4. Click **Update model: Add 35 new measures** (the grey link above `DEFINE`). Every measure is created in `_Measures` in one go.
-5. Delete the dummy column. `_Measures` then moves to the top of the field list.
-6. Display folders and formats can't be set from a query. In Model view, multi-select measures and set **Display folder** (Base, Overdue, Weekly flow, Improvement, Data health, Formatting; they're marked in the script). Set `% ERs Overdue` and `% Raised On Shared Account` to Percentage.
+4. Click **Update model: Add 35 new measures** (the grey link above `DEFINE`). Every measure is created in its page table in one go. Shared measures (`[Tickets]`, `[Event Reports]`, `[Issues]`, `[As Of Date]`) are in `_Overview`.
+5. Delete each table's dummy column. The four tables then move to the top of the field list.
+6. Formats can't be set from a query: in Model view set `% ERs Overdue` and `% Raised On Shared Account` to Percentage. Optionally give `_Overview` display folders (Base, Tiles, Formatting; marked in the script).
 
 To change a measure later, edit it in the script and click **Update model: Overwrite measure** above it.
 
