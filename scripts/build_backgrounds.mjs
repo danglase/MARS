@@ -20,8 +20,8 @@ const out = path.join(root, "backgrounds");
 fs.mkdirSync(out, { recursive: true });
 
 const C = { page: "#F4F4FA", card: "#FFFFFF", hair: "#E4E4F0", blue: "#0000A0" };
-const W = 1280, H = 720, M = 16, G = 12, HEADER = 52;
-const BODY_TOP = 110;              // header 52 + 12 gap + filter row 34 + 12 gap
+const W = 1280, H = 720, M = 16, G = 12, HEADER = 60;
+const BODY_TOP = 120;              // header 60 + 12 gap + filter row 36 + 12 gap
 const BODY_BOTTOM = H - M;         // 704
 
 // ---- layouts: [name, x, y, w, h] in Power BI canvas pixels -------------------
@@ -34,8 +34,8 @@ const r = (v) => Math.round(v * 10) / 10;
 function weeklyReview() {
   const cards = [];
   // KPI row: hero is 1.35x a stat tile
-  // whole pixels: hero 253 + 5 x 187 + 5 gaps of 12 = 1248
-  const kpiY = BODY_TOP, kpiH = 88, unit = 187, hero = W - 2 * M - 5 * G - 5 * unit;
+  // even pixels: hero 258 + 5 x 186 + 5 gaps of 12 = 1248
+  const kpiY = BODY_TOP, kpiH = 88, unit = 186, hero = W - 2 * M - 5 * G - 5 * unit;
   let x = M;
   cards.push(["Hero tile: Overdue ERs", x, kpiY, hero, kpiH]); x += hero + G;
   for (const n of ["Open ERs", "Overdue, no update", "Due in next 7 days", "High priority", "New this week"]) {
@@ -58,7 +58,7 @@ function actionList() {
 
 function trends() {
   const [[x1, w2], [x2]] = col(2);
-  const h1 = 290, y2 = BODY_TOP + h1 + G;
+  const h1 = 286, y2 = BODY_TOP + h1 + G;
   return [
     ["Deneb 05: Are we keeping up?", x1, BODY_TOP, w2, h1],
     ["Deneb 06: Where each theme lands", x2, BODY_TOP, w2, h1],
@@ -68,11 +68,12 @@ function trends() {
 }
 
 function dataHealth() {
-  const [[x1, w2], [x2]] = col(2);
+  // left 616 / right 620 so the 2x2 tiles come out even (304 each)
+  const x1 = M, w1 = 616, x2 = M + w1 + G, w2 = W - M - x2;
   const [[t1, tw], [t2]] = col(2, G, x2, w2);
   const th = 140, ty2 = BODY_TOP + th + G, ny = ty2 + th + G;
   return [
-    ["Deneb 07: Who raises tickets", x1, BODY_TOP, w2, BODY_BOTTOM - BODY_TOP],
+    ["Deneb 07: Who raises tickets", x1, BODY_TOP, w1, BODY_BOTTOM - BODY_TOP],
     ["Tile: Shared-login tickets", t1, BODY_TOP, tw, th],
     ["Tile: ERs with no priority", t2, BODY_TOP, tw, th],
     ["Tile: Abnormalities, no due date", t1, ty2, tw, th],
@@ -82,7 +83,7 @@ function dataHealth() {
 }
 
 function ticketDetail() {
-  const leftW = 400, rx = M + leftW + G, rw = W - M - rx, h1 = 290, y2 = BODY_TOP + h1 + G;
+  const leftW = 400, rx = M + leftW + G, rw = W - M - rx, h1 = 286, y2 = BODY_TOP + h1 + G;
   return [
     ["Multi-row card: Ticket facts", M, BODY_TOP, leftW, BODY_BOTTOM - BODY_TOP],
     ["Card: Summary", rx, BODY_TOP, rw, h1],
@@ -99,7 +100,7 @@ function pageSvg(cards, { header = true, filterRow = true } = {}) {
     `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="8" fill="${C.card}" stroke="${C.hair}" stroke-width="1"/>`).join("\n  ");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${C.page}"/>
-  ${header ? `<rect width="${W}" height="${HEADER}" fill="${C.blue}"/>\n  ${wordmark(24, 34)}` : ""}
+  ${header ? `<rect width="${W}" height="${HEADER}" fill="${C.blue}"/>\n  ${wordmark(24, 38)}` : ""}
   ${rects}
 </svg>`;
 }
@@ -140,13 +141,13 @@ Shared on every page (except where noted):
 
 | Element | X | Y | W | H |
 |---|---|---|---|---|
-| Header band (in background) | 0 | 0 | 1280 | 52 |
-| Text box: "Event Report weekly review" (Segoe UI Semibold 14, white) | 104 | 12 | 300 | 28 |
-| Page navigator | 420 | 10 | 500 | 32 |
-| Card: \`[Subtitle As Of]\` (right-aligned, #C9C9F0) | 1080 | 12 | 184 | 28 |
-| Slicer: Department | 16 | 64 | 160 | 34 |
-| Slicer: Area | 186 | 64 | 160 | 34 |
-| Slicer: Priority | 356 | 64 | 160 | 34 |
+| Header band (in background, #0000A0) | 0 | 0 | 1280 | 60 |
+| Text box: "Event Report weekly review" (Segoe UI Semibold 14, white) | 104 | 16 | 300 | 28 |
+| Page navigator | 420 | 14 | 500 | 32 |
+| Card: \`[Subtitle As Of]\` (right-aligned, #C9C9F0) | 1080 | 16 | 184 | 28 |
+| Slicer: Department | 16 | 72 | 160 | 36 |
+| Slicer: Area | 186 | 72 | 160 | 36 |
+| Slicer: Priority | 356 | 72 | 160 | 36 |
 `;
 
 for (const [name, title, cards] of PAGES) {

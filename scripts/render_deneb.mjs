@@ -18,7 +18,7 @@ const config = JSON.parse(fs.readFileSync(path.join(src, "_config.json"), "utf8"
 // Size of each chart in the mock-up (= the Deneb visual's size on the canvas)
 const SIZES = {
   "01-weekly-priority": [384, 186], "02-area-overdue": [384, 186], "03-themes": [384, 186],
-  "04-ageing": [388, 150], "05-raised-vs-due": [580, 230], "06-theme-heatmap": [580, 230],
+  "04-ageing": [412, 142], "05-raised-vs-due": [580, 230], "06-theme-heatmap": [580, 230],
   "07-created-by": [580, 200],
 };
 fs.mkdirSync(path.join(root, "mockup", "charts"), { recursive: true });

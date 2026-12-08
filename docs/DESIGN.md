@@ -49,11 +49,11 @@ Text is never drawn in a series colour. Values and labels use the ink colours, a
 - Legend sits at the top for 2 or more series. A single-series chart has no legend.
 - One y-axis per chart. "Raised vs due" shares a scale and is not a dual axis.
 - Every chart has a tooltip (`"tooltip": true`, so Power BI tooltips work). Power BI's **Show as table** gives the table view.
-- Exactly one hero number per page (Overdue ERs, 52px). Every other tile is 30px.
+- Exactly one hero number per page (Overdue ERs, 52px type). Every other tile is 30px.
 
 ## Layout (1280 × 720)
 ```
-┌ header 52px: MARS · title · page pills · "Data as at" ────────────────┐
+┌ header 60px: MARS · title · page pills · "Data as at" ────────────────┐
 │ filter row: Department ▾  Area ▾  Priority ▾  (synced on every page)  │
 │ [ HERO 17 overdue ] [Open] [No update] [Due 7d] [High] [New this wk]   │
 │ [ ERs per week   ] [ Where overdue sits ] [ Recurring themes ]         │

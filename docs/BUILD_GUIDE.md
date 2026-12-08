@@ -66,12 +66,12 @@ Design rules, palette and layout are in `docs/DESIGN.md`. Target look: `mockup/0
 ### 4a. Theme, canvas, shared chrome
 1. **View > Themes > Browse for themes** and pick `theme/mars-er-theme.json`. Canvas: 16:9, 1280×720.
 2. Header (build once, then copy to every page):
-   - Rectangle, 1280×52, fill `#0000A0`, no border.
+   - Rectangle, 1280×60, fill `#0000A0`, no border (already in the background images, so only needed if you skip them).
    - Text box "MARS", Segoe UI Bold 18, white.
    - Text box "Event Report weekly review", Semibold 14, white.
    - **Page navigator** (Insert > Buttons > Navigator > Page navigator). Default: transparent fill, text `#C9C9F0`. Selected: fill `#00D7B9`, text `#0000A0` bold, fully rounded.
    - Card bound to `[Subtitle As Of]`, transparent, text `#C9C9F0`, right-aligned.
-3. Filter row at y=64: three **dropdown** slicers, `DimAsset[Department]`, `DimAsset[Area]`, `Tickets[Priority]`, each 150×30. Sync them on all pages (**View > Sync slicers**). No other slicers anywhere.
+3. Filter row at Y 72: three **dropdown** slicers, `DimAsset[Department]`, `DimAsset[Area]`, `Tickets[Priority]`, each 160×36 (exact positions in `backgrounds/LAYOUT.md`). Sync them on all pages (**View > Sync slicers**). No other slicers anywhere.
 4. Layout: 16px page margin, 12px gutters. Every visual keeps the theme's white card with 8px radius.
 
 ### 4b. Install Deneb
