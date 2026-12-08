@@ -22,7 +22,7 @@ Query groups: Parameters / Staging / Fact / Dimensions. Staging queries are not 
 ## 3. Model (5 min)
 - **Star schema**: `Tickets` fact, plus `DimDate` (marked as date table) and `DimAsset`. `ReportInfo` holds the as-of date for DAX.
 - **Role-playing date**: Created is the active relationship, Due is inactive and used through `USERELATIONSHIP` in `[ERs Due]`. That gives "raised vs falling due" on one axis.
-- All relationships are single direction with no bidirectional filters. Measures live in a `_Measures` table with display folders.
+- All relationships are single direction with no bidirectional filters. Measures live in one table per report page (`_Overview`, `_Action`, `_Trends`, `_DataHealth`), so whoever maintains a page finds its logic in one place.
 - Ageing is precomputed in PQ for slicer-friendly bands. Flow measures are in DAX.
 - Validation: `Scripts/Tools/expected_values.py` re-implements the logic in pandas. I reconciled every card against it, which is effectively a unit test for the report.
 
