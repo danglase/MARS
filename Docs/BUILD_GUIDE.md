@@ -8,24 +8,24 @@ Target time is about 2.5 hours. Every query, measure and colour is already in th
 | 2 | Model: relationships, sort-by, hide columns | 15 min |
 | 3 | Measures | 20 min |
 | 4 | Theme, Deneb charts, 4 report pages + drill-through | 75 min |
-| 5 | Check against `docs/expected-values.txt` | 10 min |
+| 5 | Check against `Data/expected-values.txt` | 10 min |
 
 ---
 
 ## 1. Power Query
 
-1. Copy `data/tickets-dataset.csv` somewhere local, for example `C:\MARS\data\`.
+1. Copy `Data/tickets-dataset.csv` somewhere local, for example `C:\MARS\Data\`.
 2. **Home > Transform data**. For each query below, use **New Source > Blank Query > Advanced Editor**, paste the code, then rename the query to the name shown in the file header.
 
 | Query | File | Load? |
 |---|---|---|
-| `pSourceFile` (parameter) | `powerquery/00_Parameters.m` (first block) | n/a |
-| `pAsOfDate` (parameter) | `powerquery/00_Parameters.m` (second block) | n/a |
-| `ThemeRules` | `powerquery/01_ThemeRules.m` | **Untick "Enable load"** |
-| `Tickets` | `powerquery/02_Tickets.m` | Yes |
-| `DimAsset` | `powerquery/03_Dimensions.m` (block 1) | Yes |
-| `DimDate` | `powerquery/03_Dimensions.m` (block 2) | Yes |
-| `ReportInfo` | `powerquery/03_Dimensions.m` (block 3) | Yes |
+| `pSourceFile` (parameter) | `Scripts/PowerQuery/00_Parameters.m` (first block) | n/a |
+| `pAsOfDate` (parameter) | `Scripts/PowerQuery/00_Parameters.m` (second block) | n/a |
+| `ThemeRules` | `Scripts/PowerQuery/01_ThemeRules.m` | **Untick "Enable load"** |
+| `Tickets` | `Scripts/PowerQuery/02_Tickets.m` | Yes |
+| `DimAsset` | `Scripts/PowerQuery/03_Dimensions.m` (block 1) | Yes |
+| `DimDate` | `Scripts/PowerQuery/03_Dimensions.m` (block 2) | Yes |
+| `ReportInfo` | `Scripts/PowerQuery/03_Dimensions.m` (block 3) | Yes |
 
 3. Set `pSourceFile` to your local path.
 4. Put the queries in groups (right-click > Move to group): **Parameters**, **Staging** (ThemeRules), **Fact**, **Dimensions**. Interviewers notice this.
@@ -55,23 +55,23 @@ Housekeeping:
 ## 3. Measures
 
 1. **Home > Enter data**, name the table `_Measures`, and load it.
-2. Add every measure from `model/measures.dax`. In the file each one is written as `[Name] = expression`, so paste the part after `[Name] =` into a new measure with that name.
+2. Add every measure from `Scripts/DAX/measures.dax`. In the file each one is written as `[Name] = expression`, so paste the part after `[Name] =` into a new measure with that name.
 3. Display folders: Base, Overdue, Weekly flow, Improvement, Data health, Formatting.
 4. Delete the dummy column. `_Measures` then moves to the top of the field list.
 
 ## 4. Report
 
-Design rules, palette and layout are in `docs/DESIGN.md`. Target look: `mockup/01-overview.png` and `mockup/03-trends-and-health.png`.
+Design rules, palette and layout are in `Docs/DESIGN.md`. Target look: `Images/Mockups/01-overview.png` and `Images/Mockups/03-trends-and-health.png`.
 
 ### 4a. Theme, canvas, shared chrome
-1. **View > Themes > Browse for themes** and pick `theme/mars-er-theme.json`. Canvas: 16:9, 1280×720.
-2. Header (the blue band and the Mars logo are already in the background images; positions are in `backgrounds/LAYOUT.md`):
-   - Mars logo: in the background. If you need it as a separate visual, use `brand/mars-logo-white.png` (Insert > Image, 70×20 at X 24, Y 20).
+1. **View > Themes > Browse for themes** and pick `Scripts/Theme/mars-er-theme.json`. Canvas: 16:9, 1280×720.
+2. Header (the blue band and the Mars logo are already in the background images; positions are in `Docs/LAYOUT.md`):
+   - Mars logo: in the background. If you need it as a separate visual, use `Images/Brand/mars-logo-white.png` (Insert > Image, 70×20 at X 24, Y 20).
    - Text box "Events Report", Segoe UI Semibold 14, white, at X 108.
    - Rename the first page **Overview** (double-click the page tab).
    - **Page navigator** (Insert > Buttons > Navigator > Page navigator). Default: transparent fill, text `#C9C9F0`. Selected: fill `#00D7B9`, text `#0000A0` bold, fully rounded.
    - Card bound to `[Subtitle As Of]`, transparent, text `#C9C9F0`, right-aligned.
-3. Filter row at Y 72: four **dropdown** slicers, each 160×36 (positions in `backgrounds/LAYOUT.md`). Sync them on all pages (**View > Sync slicers**). No other slicers anywhere.
+3. Filter row at Y 72: four **dropdown** slicers, each 160×36 (positions in `Docs/LAYOUT.md`). Sync them on all pages (**View > Sync slicers**). No other slicers anywhere.
    - **Week**: `DimDate[Week]` (shows "Wk 15 Jan"). In Data view, set `DimDate[Week]` to **Sort by column > Week Start** so the weeks list in date order. Single-select on, with "All" allowed.
    - **Department**: `DimAsset[Department]`.
    - **Area**: `DimAsset[Area]`.
@@ -86,10 +86,10 @@ Design rules, palette and layout are in `docs/DESIGN.md`. Target look: `mockup/0
 1. Add a Deneb visual and size it to fill its card.
 2. Drag in the fields listed in the table below. **The field names must match exactly**, because the specs refer to them by display name. If Power BI shows `Sum of …` or `First …`, rename the field in the visual (double-click it in the well), or set it to **Don't summarize**.
 3. **… > Edit**. Choose **Vega-Lite** and an **empty** template, then **Create**.
-4. Delete everything in the **Specification** tab, paste the whole file from `deneb/` (config is already inside), and click **Apply** (Ctrl+Enter).
+4. Delete everything in the **Specification** tab, paste the whole file from `Scripts/Deneb/` (config is already inside), and click **Apply** (Ctrl+Enter).
 5. Turn on **Settings > Cross-filtering / Cross-highlighting** if you want click-to-filter. Tooltips already work through `"tooltip": true`.
 
-| Spec file (paste from `deneb/`) | Page | Fields to drag in (exact names) | Card title / subtitle |
+| Spec file (paste from `Scripts/Deneb/`) | Page | Fields to drag in (exact names) | Card title / subtitle |
 |---|---|---|---|
 | `01-raised-by-day.json` | 1 | `DimDate[Date]`, `Tickets[Priority]`, `Tickets[Priority Sort]`, `[Event Reports]` | ERs raised by day / by priority |
 | `02-area-overdue.json` | 1 | `DimAsset[Area]`, `[Event Reports]`, `[Overdue ERs]` | Where the overdue work sits / top 8 areas |
@@ -138,7 +138,7 @@ Page filter: `Tickets[Ticket Type]` = Event Report.
 - Mobile layout for Page 2 only, since supervisors are on the floor.
 
 ## 5. Check
-Run `python scripts/expected_values.py` (output is saved in `docs/expected-values.txt`). With no slicers set, the cards should read:
+Run `python Scripts/Tools/expected_values.py` (output is saved in `Data/expected-values.txt`). With no slicers set, the cards should read:
 
 | Card | Value |
 |---|---|

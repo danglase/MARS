@@ -1,7 +1,7 @@
 // ============================================================================
 // Query name: Tickets         (FACT table - one row per ticket, loaded)
 //
-// Cleaning decisions (talk-track for the interview is in docs/INTERVIEW_NOTES.md)
+// Cleaning decisions (talk-track for the interview is in Docs/INTERVIEW_NOTES.md)
 //  1. Header row has "Last form update" TWICE. Promoting headers would give an
 //     ambiguous "Last form update_1", so columns are renamed by position.
 //     The 2nd one tracks status changes (Despatch Area 5S row: form updated

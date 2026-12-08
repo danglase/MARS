@@ -1,6 +1,6 @@
 """Independent re-implementation of the Power Query logic in pandas.
 
-Run:  python scripts/expected_values.py
+Run:  python Scripts/Tools/expected_values.py > Data/expected-values.txt
 Prints the numbers each Power BI visual should show, so the .pbix can be
 checked against a second source (a "unit test" for the dashboard).
 """
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]  # Scripts/Tools -> repo root
 AS_OF = pd.Timestamp("2024-02-14")
 THEMES = [
     ("Pilz safety PLC", "pilz|safety plc|safety zone|safeties|safety fault"),
@@ -64,7 +64,7 @@ def load(path: Path) -> pd.DataFrame:
 
 
 def main() -> None:
-    df = load(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "tickets-dataset.csv")
+    df = load(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "Data" / "tickets-dataset.csv")
     er = df[df["Ticket Type"] == "Event Report"]
     issues = df[df["Ticket Type"] != "Scheduled Inspection"]
     od = er[er["Status"] == "Overdue"]

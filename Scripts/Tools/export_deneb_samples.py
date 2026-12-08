@@ -1,8 +1,8 @@
 """Write the rows each Deneb visual will receive from Power BI, as JSON.
 
-Run:  python scripts/export_deneb_samples.py
-Output: deneb/sample-data/<visual>.json, using the same field names the
-Power BI field well passes to Deneb. These rows feed scripts/render_deneb.mjs,
+Run:  python Scripts/Tools/export_deneb_samples.py
+Output: Data/Deneb-Samples/<visual>.json, using the same field names the
+Power BI field well passes to Deneb. These rows feed Scripts/Tools/render_deneb.mjs,
 so every spec is rendered against real values before it goes into Power BI.
 """
 import json
@@ -21,7 +21,7 @@ DEPT = {
     "Site & GMP": ["GMP Inspections", "Blue Tower", "Site - Environment"],
 }
 AREA_TO_DEPT = {a: d for d, areas in DEPT.items() for a in areas}
-OUT = ROOT / "deneb" / "sample-data"
+OUT = ROOT / "Data" / "Deneb-Samples"
 
 
 def week(s: pd.Series) -> pd.Series:
@@ -36,7 +36,7 @@ def dump(name: str, df: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    df = load(ROOT / "data" / "tickets-dataset.csv")
+    df = load(ROOT / "Data" / "tickets-dataset.csv")
     df["Department"] = df["Area"].map(AREA_TO_DEPT).fillna("Unmapped")
     er = df[df["Ticket Type"] == "Event Report"]
     issues = df[df["Ticket Type"] != "Scheduled Inspection"]

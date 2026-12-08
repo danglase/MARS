@@ -5,7 +5,7 @@
 
 // ---- Query name: pSourceFile  (Type: Text) --------------------------------
 // Full path to the CSV. Change this once and every query follows.
-"C:\MARS\data\tickets-dataset.csv" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+"C:\MARS\Data\tickets-dataset.csv" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
 
 
 // ---- Query name: pAsOfDate  (Type: Date) ----------------------------------

@@ -24,7 +24,7 @@ Query groups: Parameters / Staging / Fact / Dimensions. Staging queries are not 
 - **Role-playing date**: Created is the active relationship, Due is inactive and used through `USERELATIONSHIP` in `[ERs Due]`. That gives "raised vs falling due" on one axis.
 - All relationships are single direction with no bidirectional filters. Measures live in a `_Measures` table with display folders.
 - Ageing is precomputed in PQ for slicer-friendly bands. Flow measures are in DAX.
-- Validation: `scripts/expected_values.py` re-implements the logic in pandas. I reconciled every card against it, which is effectively a unit test for the report.
+- Validation: `Scripts/Tools/expected_values.py` re-implements the logic in pandas. I reconciled every card against it, which is effectively a unit test for the report.
 
 ## 4. Visual design for the shop floor (8 min)
 - **Colour has one job each.** Mars blue is the frame. Red appears only when something is overdue. Priority and age use one blue ramp, darker meaning more urgent or older. I checked the palette with a colour-blind simulation (see DESIGN.md). That's why Mars teal is only an accent: at 1.8:1 contrast it would disappear on a projector.

@@ -19,7 +19,7 @@ Shared on every page (except where noted):
 | Slicer: Area | 356 | 72 | 160 | 36 |
 | Slicer: Priority | 526 | 72 | 160 | 36 |
 
-## Overview: `01-overview.png`
+## Overview: `Images/Backgrounds/01-overview.png`
 
 | Card | X | Y | W | H |
 |---|---|---|---|---|
@@ -34,13 +34,13 @@ Shared on every page (except where noted):
 | Deneb 03: Recurring themes | 856 | 220 | 408 | 240 |
 | Table: Top overdue actions (full width) | 16 | 472 | 1248 | 232 |
 
-## Action list: `02-action-list.png`
+## Action list: `Images/Backgrounds/02-action-list.png`
 
 | Card | X | Y | W | H |
 |---|---|---|---|---|
 | Table: Action list (full width) | 16 | 120 | 1248 | 584 |
 
-## Trends & themes: `03-trends-themes.png`
+## Trends & themes: `Images/Backgrounds/03-trends-themes.png`
 
 | Card | X | Y | W | H |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ Shared on every page (except where noted):
 | Deneb 03: Recurring themes | 16 | 418 | 618 | 286 |
 | Text box: Top themes & owners | 646 | 418 | 618 | 286 |
 
-## Data health: `04-data-health.png`
+## Data health: `Images/Backgrounds/04-data-health.png`
 
 | Card | X | Y | W | H |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ Shared on every page (except where noted):
 | Tile: Closed tickets in extract | 960 | 272 | 304 | 140 |
 | Text box: What to fix in the process | 644 | 424 | 620 | 280 |
 
-## Ticket detail (drill-through): `05-ticket-detail.png`
+## Ticket detail (drill-through): `Images/Backgrounds/05-ticket-detail.png`
 
 | Card | X | Y | W | H |
 |---|---|---|---|---|
@@ -68,6 +68,6 @@ Shared on every page (except where noted):
 | Card: Summary | 428 | 120 | 836 | 286 |
 | Card: Ticket comments | 428 | 418 | 836 | 286 |
 
-## Tooltip page: `06-tooltip.png` (page size 320 × 240)
+## Tooltip page: `Images/Backgrounds/06-tooltip.png` (page size 320 × 240)
 
 White card with a thin Mars-blue top edge. Place Ticket (bold), Summary and Ticket Comments text cards inside at X 12, W 296.

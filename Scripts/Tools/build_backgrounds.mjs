@@ -1,9 +1,9 @@
 // Page backgrounds for the Power BI report (canvas 1280x720).
 //
-//   node scripts/build_backgrounds.mjs
+//   npm run backgrounds
 //
-// Writes backgrounds/<page>.svg and backgrounds/<page>.png (2x = 2560x1440,
-// crisp on any screen), plus backgrounds/LAYOUT.md with the exact X/Y/W/H of
+// Writes Images/Backgrounds/<page>.png (2x = 2560x1440, crisp on any
+// screen), plus Docs/LAYOUT.md with the exact X/Y/W/H of
 // every card so visuals can be typed into Format > General > Properties.
 //
 // Backgrounds hold shapes only (page colour, header band, white cards, MARS
@@ -15,8 +15,9 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const out = path.join(root, "backgrounds");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const out = path.join(root, "Images", "Backgrounds");
+const layoutFile = path.join(root, "Docs", "LAYOUT.md");
 fs.mkdirSync(out, { recursive: true });
 
 const C = { page: "#F4F4FA", card: "#FFFFFF", hair: "#E4E4F0", blue: "#0000A0" };
@@ -93,7 +94,7 @@ function ticketDetail() {
 // ---- drawing --------------------------------------------------------------
 // Real Mars wordmark, cut from the Mars Marketing Code PDF (white on transparent)
 const LOGO_H = 20, LOGO_X = 24, LOGO_Y = (HEADER - LOGO_H) / 2;
-const logoPng = fs.readFileSync(path.join(root, "brand", "mars-logo-white.png"));
+const logoPng = fs.readFileSync(path.join(root, "Images", "Brand", "mars-logo-white.png"));
 // box rounded up to an even 70px; the image keeps its aspect ratio inside it
 const LOGO_W = 2 * Math.ceil(LOGO_H * logoPng.readUInt32BE(16) / logoPng.readUInt32BE(20) / 2);
 const wordmark = () =>
@@ -127,7 +128,6 @@ const PAGES = [
 const { chromium } = require("playwright");
 const browser = await chromium.launch();
 const shot = async (name, svg, w, h) => {
-  fs.writeFileSync(path.join(out, `${name}.svg`), svg);
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
   await page.setContent(`<html><body style="margin:0">${svg}</body></html>`);
   await page.screenshot({ path: path.join(out, `${name}.png`), clip: { x: 0, y: 0, width: w, height: h } });
@@ -158,11 +158,11 @@ Shared on every page (except where noted):
 
 for (const [name, title, cards] of PAGES) {
   await shot(name, pageSvg(cards), W, H);
-  md += `\n## ${title}: \`${name}.png\`\n\n| Card | X | Y | W | H |\n|---|---|---|---|---|\n`;
+  md += `\n## ${title}: \`Images/Backgrounds/${name}.png\`\n\n| Card | X | Y | W | H |\n|---|---|---|---|---|\n`;
   md += cards.map(([n, x, y, w, h]) => `| ${n} | ${r(x)} | ${r(y)} | ${r(w)} | ${r(h)} |`).join("\n") + "\n";
 }
 await shot("06-tooltip", tooltipSvg(), 320, 240);
-md += `\n## Tooltip page: \`06-tooltip.png\` (page size 320 × 240)\n\nWhite card with a thin Mars-blue top edge. Place Ticket (bold), Summary and Ticket Comments text cards inside at X 12, W 296.\n`;
-fs.writeFileSync(path.join(out, "LAYOUT.md"), md);
+md += `\n## Tooltip page: \`Images/Backgrounds/06-tooltip.png\` (page size 320 × 240)\n\nWhite card with a thin Mars-blue top edge. Place Ticket (bold), Summary and Ticket Comments text cards inside at X 12, W 296.\n`;
+fs.writeFileSync(layoutFile, md);
 await browser.close();
-console.log("backgrounds written:", fs.readdirSync(out).join(", "));
+console.log("backgrounds written:", fs.readdirSync(out).join(", "), "+ Docs/LAYOUT.md");
