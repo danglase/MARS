@@ -55,9 +55,13 @@ Housekeeping:
 ## 3. Measures
 
 1. **Home > Enter data**, name the table `_Measures`, and load it.
-2. Add every measure from `Scripts/DAX/measures.dax`. In the file each one is written as `[Name] = expression`, so paste the part after `[Name] =` into a new measure with that name.
-3. Display folders: Base, Overdue, Weekly flow, Improvement, Data health, Formatting.
-4. Delete the dummy column. `_Measures` then moves to the top of the field list.
+2. **View > DAX query view > New query**. Paste all of `Scripts/DAX/measures.dax`.
+3. Click **Run** (Ctrl+F5). The result row at the bottom should read 46, 17, 5, 17, 7, 6, 14, 10.
+4. Click **Update model: Add 35 new measures** (the grey link above `DEFINE`). Every measure is created in `_Measures` in one go.
+5. Delete the dummy column. `_Measures` then moves to the top of the field list.
+6. Display folders and formats can't be set from a query. In Model view, multi-select measures and set **Display folder** (Base, Overdue, Weekly flow, Improvement, Data health, Formatting; they're marked in the script). Set `% ERs Overdue` and `% Raised On Shared Account` to Percentage.
+
+To change a measure later, edit it in the script and click **Update model: Overwrite measure** above it.
 
 ## 4. Report
 
