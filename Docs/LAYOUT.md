@@ -12,7 +12,7 @@ Shared on every page (except where noted):
 | Header band (in background, #0000A0) | 0 | 0 | 1280 | 60 |
 | Mars logo (in background) | 24 | 20 | 70 | 20 |
 | Text box: "Events Report" (Segoe UI Semibold 14, white) | 108 | 16 | 160 | 28 |
-| Page navigator: Overview · Action list · Trends & themes · Data health | 300 | 14 | 500 | 32 |
+| Page navigator: Overview · Action list · Trends & themes | 300 | 14 | 380 | 32 |
 | Card: `[Subtitle As Of]` (right-aligned, #C9C9F0) | 1080 | 16 | 184 | 28 |
 | Slicer: Week | 16 | 72 | 160 | 36 |
 | Slicer: Department | 186 | 72 | 160 | 36 |
@@ -39,6 +39,7 @@ Shared on every page (except where noted):
 | Card | X | Y | W | H |
 |---|---|---|---|---|
 | Table: Action list (full width) | 16 | 120 | 1248 | 584 |
+| Button slicer: `KPIFilter[KPI]` (in the filter row, not in the background) | 784 | 72 | 480 | 36 |
 
 ## Trends & themes: `Images/Backgrounds/03-trends-themes.png`
 
@@ -46,19 +47,8 @@ Shared on every page (except where noted):
 |---|---|---|---|---|
 | Deneb 05: Are we keeping up? | 16 | 120 | 618 | 286 |
 | Deneb 06: Where each theme lands | 646 | 120 | 618 | 286 |
-| Deneb 03: Recurring themes | 16 | 418 | 618 | 286 |
-| Text box: Top themes & owners | 646 | 418 | 618 | 286 |
-
-## Data health: `Images/Backgrounds/04-data-health.png`
-
-| Card | X | Y | W | H |
-|---|---|---|---|---|
-| Deneb 07: Who raises tickets | 16 | 120 | 616 | 584 |
-| Tile: Shared-login tickets | 644 | 120 | 304 | 140 |
-| Tile: ERs with no priority | 960 | 120 | 304 | 140 |
-| Tile: Abnormalities, no due date | 644 | 272 | 304 | 140 |
-| Tile: Closed tickets in extract | 960 | 272 | 304 | 140 |
-| Text box: What to fix in the process | 644 | 424 | 620 | 280 |
+| Deneb 07: Who raises tickets | 16 | 418 | 618 | 286 |
+| Card visual: Data health (4 values, 2x2) | 646 | 418 | 618 | 286 |
 
 ## Ticket detail (drill-through): `Images/Backgrounds/05-ticket-detail.png`
 

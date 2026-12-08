@@ -1,14 +1,14 @@
 // ============================================================================
 // MEASURES  -  paste into DAX query view and add them to the model in one go
-// One measure table per report page: _Overview, _Action, _Trends, _DataHealth.
+// One measure table per report page: _Overview, _Action, _Trends.
 // Measures every page needs (Tickets, Event Reports, Issues, As Of Date) live
 // in _Overview; DAX finds a measure by name whichever table holds it.
 //
 // 1. Create the four tables first: Home > Enter data, name it "_Overview",
-//    Load; repeat for _Action, _Trends, _DataHealth. (Delete each "Column1"
+//    Load; repeat for _Action and _Trends. (Delete each "Column1"
 //    after the measures are in.)
 // 2. View > DAX query view > New query. Paste this whole file.
-// 3. Click "Update model: Add 36 new measures" (the grey link above DEFINE),
+// 3. Click "Update model: Add 39 new measures" (the grey link above DEFINE),
 //    or click Run first to check the numbers in the EVALUATE result
 //    against Data/expected-values.txt.
 // 4. Number formats can't be set from a query: set the two % measures to
@@ -22,7 +22,7 @@
 //
 // Scope convention: "Issues" = Event Reports + Abnormalities.
 // Scheduled Inspections are checklist submissions, not problems, so they are
-// excluded from issue KPIs and only shown on the Data Health page.
+// excluded from issue KPIs and only shown in the data health card on Trends.
 // ============================================================================
 DEFINE
     // ================================================= _Overview
@@ -121,7 +121,7 @@ DEFINE
     MEASURE '_Action'[Action List Title] =
     VAR a = IF ( ISFILTERED ( DimAsset[Area] ), CONCATENATEX ( VALUES ( DimAsset[Area] ), DimAsset[Area], ", " ), "All areas" )
     RETURN
-        "Overdue & due-soon actions - " & a
+        "Overdue & due-soon actions – " & a
 
     MEASURE '_Action'[Status Label] =
     VAR s = SELECTEDVALUE ( Tickets[Status] )
@@ -136,6 +136,24 @@ DEFINE
         "Work Started", "#00A88F",
         "Open", "#0000A0"
     )
+
+    // Visual filter for the action table: "is 1" keeps overdue OR due-in-7-days
+    // issues (a plain visual filter can't OR two columns).
+    MEASURE '_Action'[Is Action] =
+    INT (
+        NOT ISEMPTY (
+            FILTER (
+                Tickets,
+                Tickets[Ticket Type] <> "Scheduled Inspection"
+                    && ( NOT ISBLANK ( Tickets[Days Overdue] ) || Tickets[Due Next 7 Days] )
+            )
+        )
+    )
+
+    // Background for the Idle column: amber when nobody has touched it for a week
+    MEASURE '_Action'[Days Idle Colour] =
+    VAR d = MAX ( Tickets[Days Since Update] )
+    RETURN IF ( d > 7, "#FFF1E0" )
 
     // ================================================= _Trends
     // ERs whose DUE DATE falls in the period on the axis (uses the inactive relationship)
@@ -159,23 +177,27 @@ DEFINE
     MEASURE '_Trends'[Areas Affected] =
     CALCULATE ( DISTINCTCOUNT ( Tickets[Area] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
 
-    // ================================================= _DataHealth
-    MEASURE '_DataHealth'[Abnormalities] =
+    // ----- data health (bottom-right card on Trends & themes)
+    MEASURE '_Trends'[Abnormalities] =
     CALCULATE ( [Tickets], Tickets[Ticket Type] = "Abnormality" )
 
-    MEASURE '_DataHealth'[Abnormalities Without Due Date] =
+    MEASURE '_Trends'[Abnormalities Without Due Date] =
     CALCULATE ( [Abnormalities], ISBLANK ( Tickets[Due Date] ) )
 
-    MEASURE '_DataHealth'[Inspections Logged] =
+    MEASURE '_Trends'[Inspections Logged] =
     CALCULATE ( [Tickets], Tickets[Ticket Type] = "Scheduled Inspection" )
 
-    MEASURE '_DataHealth'[ERs Priority Not Set] =
+    MEASURE '_Trends'[ERs Priority Not Set] =
     CALCULATE ( [Event Reports], Tickets[Priority] = "Not set" )
 
-    MEASURE '_DataHealth'[% Raised On Shared Account] =
+    // 0 rather than blank, so the card says "0" (nothing has been closed yet)
+    MEASURE '_Trends'[Closed Tickets] =
+    CALCULATE ( [Tickets], Tickets[Status] = "Closed" ) + 0
+
+    MEASURE '_Trends'[% Raised On Shared Account] =
     DIVIDE ( CALCULATE ( [Tickets], Tickets[Raised On Shared Account] = TRUE () ), [Tickets] )
 
-    MEASURE '_DataHealth'[Days Since Last Update (avg)] =
+    MEASURE '_Trends'[Days Since Last Update (avg)] =
     CALCULATE ( AVERAGE ( Tickets[Days Since Update] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
 
 // Check: should read 46, 17, 5, 17, 7, 6, 14, 10 (see Data/expected-values.txt)

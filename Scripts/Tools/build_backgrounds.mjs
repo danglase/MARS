@@ -57,28 +57,14 @@ function actionList() {
 }
 
 function trends() {
+  // Trends & themes + data health (the old Data health page lives here now)
   const [[x1, w2], [x2]] = col(2);
-  const h1 = 286, y2 = BODY_TOP + h1 + G;
+  const h1 = 286, y2 = BODY_TOP + h1 + G, h2 = BODY_BOTTOM - y2;
   return [
     ["Deneb 05: Are we keeping up?", x1, BODY_TOP, w2, h1],
     ["Deneb 06: Where each theme lands", x2, BODY_TOP, w2, h1],
-    ["Deneb 03: Recurring themes", x1, y2, w2, BODY_BOTTOM - y2],
-    ["Text box: Top themes & owners", x2, y2, w2, BODY_BOTTOM - y2],
-  ];
-}
-
-function dataHealth() {
-  // left 616 / right 620 so the 2x2 tiles come out even (304 each)
-  const x1 = M, w1 = 616, x2 = M + w1 + G, w2 = W - M - x2;
-  const [[t1, tw], [t2]] = col(2, G, x2, w2);
-  const th = 140, ty2 = BODY_TOP + th + G, ny = ty2 + th + G;
-  return [
-    ["Deneb 07: Who raises tickets", x1, BODY_TOP, w1, BODY_BOTTOM - BODY_TOP],
-    ["Tile: Shared-login tickets", t1, BODY_TOP, tw, th],
-    ["Tile: ERs with no priority", t2, BODY_TOP, tw, th],
-    ["Tile: Abnormalities, no due date", t1, ty2, tw, th],
-    ["Tile: Closed tickets in extract", t2, ty2, tw, th],
-    ["Text box: What to fix in the process", x2, ny, w2, BODY_BOTTOM - ny],
+    ["Deneb 07: Who raises tickets", x1, y2, w2, h2],
+    ["Card visual: Data health (4 values, 2x2)", x2, y2, w2, h2],
   ];
 }
 
@@ -122,7 +108,6 @@ const PAGES = [
   ["01-overview", "Overview", overview()],
   ["02-action-list", "Action list", actionList()],
   ["03-trends-themes", "Trends & themes", trends()],
-  ["04-data-health", "Data health", dataHealth()],
   ["05-ticket-detail", "Ticket detail (drill-through)", ticketDetail()],
 ];
 
@@ -149,7 +134,7 @@ Shared on every page (except where noted):
 | Header band (in background, #0000A0) | 0 | 0 | 1280 | 60 |
 | Mars logo (in background) | 24 | 20 | ${LOGO_W} | 20 |
 | Text box: "Events Report" (Segoe UI Semibold 14, white) | 108 | 16 | 160 | 28 |
-| Page navigator: Overview · Action list · Trends & themes · Data health | 300 | 14 | 500 | 32 |
+| Page navigator: Overview · Action list · Trends & themes | 300 | 14 | 380 | 32 |
 | Card: \`[Subtitle As Of]\` (right-aligned, #C9C9F0) | 1080 | 16 | 184 | 28 |
 | Slicer: Week | 16 | 72 | 160 | 36 |
 | Slicer: Department | 186 | 72 | 160 | 36 |
@@ -161,6 +146,8 @@ for (const [name, title, cards] of PAGES) {
   await shot(name, pageSvg(cards), W, H);
   md += `\n## ${title}: \`Images/Backgrounds/${name}.png\`\n\n| Card | X | Y | W | H |\n|---|---|---|---|---|\n`;
   md += cards.map(([n, x, y, w, h]) => `| ${n} | ${r(x)} | ${r(y)} | ${r(w)} | ${r(h)} |`).join("\n") + "\n";
+  if (name === "02-action-list")
+    md += `| Button slicer: \`KPIFilter[KPI]\` (in the filter row, not in the background) | ${W - M - 480} | 72 | 480 | 36 |\n`;
 }
 await shot("06-tooltip", tooltipSvg(), 320, 240);
 md += `\n## Tooltip page: \`Images/Backgrounds/06-tooltip.png\` (page size 320 × 240)\n\nWhite card with a thin Mars-blue top edge. Place Ticket (bold), Summary and Ticket Comments text cards inside at X 12, W 296.\n`;
