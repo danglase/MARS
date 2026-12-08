@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "ERs raised by day, stacked by priority. Fields: DimDate[Date], Tickets[Priority], Tickets[Priority Sort] (Don't summarize), [Event Reports]. Follows the Week slicer (pick a week = 7 days). Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
+  "description": "ERs raised by day, stacked by priority. Fields: DimDate[Date], Tickets[Priority], Tickets[Priority Sort] (Don't summarize), [Event Reports]. Follows the Week slicer (pick a week = 7 days). Tooltip: named fields only (Deneb > Settings > Tooltips on). Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
   "data": {
     "name": "dataset"
   },
@@ -83,7 +83,6 @@
           "band": 0.72
         },
         "cornerRadius": 0,
-        "tooltip": true,
         "cursor": "pointer"
       },
       "encoding": {
@@ -145,7 +144,24 @@
             "value": 0.3
           },
           "value": 1
-        }
+        },
+        "tooltip": [
+          {
+            "field": "Date",
+            "type": "temporal",
+            "title": "Raised",
+            "format": "%a %d %b"
+          },
+          {
+            "field": "Priority",
+            "type": "nominal"
+          },
+          {
+            "field": "Event Reports",
+            "type": "quantitative",
+            "title": "ERs raised"
+          }
+        ]
       },
       "params": [
         {

@@ -26,6 +26,7 @@ Target time is about 2.5 hours. Every query, measure and colour is already in th
 | `DimAsset` | `Scripts/PowerQuery/03_Dimensions.m` (block 1) | Yes |
 | `DimDate` | `Scripts/PowerQuery/03_Dimensions.m` (block 2) | Yes |
 | `ReportInfo` | `Scripts/PowerQuery/03_Dimensions.m` (block 3) | Yes |
+| `KPIFilter` | `Scripts/PowerQuery/04_KPIFilter.m` | Yes (hide in report view) |
 
 3. Set `pSourceFile` to your local path.
 4. Put the queries in groups (right-click > Move to group): **Parameters**, **Staging** (ThemeRules), **Fact**, **Dimensions**. Interviewers notice this.
@@ -43,6 +44,7 @@ Relationships, all single direction and many-to-one:
 | `Tickets[Created Date]` | `DimDate[Date]` | ✅ |
 | `Tickets[Due Date]` | `DimDate[Date]` | ❌ inactive (used by the `[ERs Due]` measure) |
 | `Tickets[Asset]` | `DimAsset[Asset]` | ✅ |
+| `KPIFilter[Row Key]` | `Tickets[Row Key]` | ✅ cross filter direction **Both** (so a KPI selection reaches Tickets) |
 
 `ReportInfo` stays disconnected.
 
@@ -57,7 +59,7 @@ Housekeeping:
 1. Make one measure table per page: **Home > Enter data**, name it `_Overview`, and load it. Repeat for `_Action`, `_Trends` and `_DataHealth`.
 2. **View > DAX query view > New query**. Paste all of `Scripts/DAX/measures.dax`.
 3. Click **Run** (Ctrl+F5). The result row at the bottom should read 46, 17, 5, 17, 7, 6, 14, 10.
-4. Click **Update model: Add 35 new measures** (the grey link above `DEFINE`). Every measure is created in its page table in one go. Shared measures (`[Tickets]`, `[Event Reports]`, `[Issues]`, `[As Of Date]`) are in `_Overview`.
+4. Click **Update model: Add 36 new measures** (the grey link above `DEFINE`). Every measure is created in its page table in one go. Shared measures (`[Tickets]`, `[Event Reports]`, `[Issues]`, `[As Of Date]`) are in `_Overview`.
 5. Delete each table's dummy column. The four tables then move to the top of the field list.
 6. Formats can't be set from a query: in Model view set `% ERs Overdue` and `% Raised On Shared Account` to Percentage. Optionally give `_Overview` display folders (Base, Tiles, Formatting; marked in the script).
 
@@ -94,7 +96,7 @@ Design rules, palette and layout are in `Docs/DESIGN.md`. Target look: `Images/M
 5. In the Deneb editor's **Settings** tab, turn on **Cross-filtering** (and **Cross-highlighting** if you want other visuals to highlight it). Every spec is already set up for it:
    - **Hover:** the mark under the pointer gets an ink outline.
    - **Click:** the clicked mark filters the rest of the page, and every other mark in the chart fades to 30%. Ctrl+click adds more. Click empty space to clear.
-   - Tooltips work through `"tooltip": true`.
+   - **Tooltips:** turn on **Tooltips** in the same Settings tab. Each spec names its tooltip fields, so only the useful ones show (no internal fields such as Rank).
 
 | Spec file (paste from `Scripts/Deneb/`) | Page | Fields to drag in (exact names) | Card title / subtitle |
 |---|---|---|---|
@@ -119,6 +121,22 @@ Page filter: `Tickets[Ticket Type]` = Event Report.
 | 5 stat tiles | New Card visual with 5 values: `[Event Reports]` ("Open ERs"), `[Overdue - No Update]`, `[Due Next 7 Days]`, `[High Priority Open]`, `[New ERs This Week]` (reference label `[KPI New Subtitle]`). Values 24pt `#1A1A40`, labels 10pt `#5A5A7A`. No accent bars or coloured numbers: the hero is the only loud number |
 | 3 Deneb charts | specs 01, 02, 03 (see 4c), one row, equal widths |
 | Table: Top overdue actions (full width, 1248 wide) | Ticket, Area, Equipment, Priority, Due Date, Days Overdue (rename "Days late"), Status Updated By (rename "Last update by"), `[Update Label]` (rename "Update"), Summary. Filter Status = Overdue, sort by Days Overdue descending; the table scrolls past the first 7 rows. Row padding 3px. **Days Overdue**: background colour from field value `[Days Overdue Colour]`. **Update**: font colour from field value `[Update Colour]`, which turns "! None" red. Header and gridlines come from the theme. Tooltip: tooltip page (below) |
+
+### Clickable KPI cards (Overview)
+Clicking a card filters the whole page to that card's tickets. Click again (or Clear) to show everything.
+
+1. **Hidden slicer.** Add a slicer on `KPIFilter[KPI]`, single select, and park it anywhere. Hide it later in the Selection pane.
+2. **Edit interactions.** Select the slicer, then **Format > Edit interactions**. Set the six KPI cards to **None** so they keep their full numbers. Leave every other visual on **Filter**.
+3. **Bookmarks.** Open **View > Bookmarks** and **View > Selection**. For each KPI:
+   - Pick it in the slicer, select only the slicer in the Selection pane, and click **Add** in Bookmarks.
+   - Name the bookmark after the KPI. In its **…** menu keep **Data** ticked, untick **Display** and **Current page**, and tick **Selected visuals**.
+   - Make one more bookmark called **Clear** with nothing selected in the slicer.
+   - You end up with six: Overdue ERs, Overdue no update, Due in 7 days, High priority, New this week, Clear.
+4. **Buttons.** Insert > Buttons > **Blank** for each card. Size it exactly over the card and set **Fill** to off (fully transparent). Under **Action**, set Type to Bookmark and pick that card's bookmark. On hover, set Fill to `#0000A0` at 94% transparency, which gives a faint tint.
+5. **Label.** Add a small text card bound to `[KPI Filter Label]` ("Showing: Overdue ERs") at the right of the filter row, plus a "Clear" button using the Clear bookmark. In Edit interactions, leave the slicer → label interaction on **Filter**.
+6. In the Selection pane, order the layers so the buttons sit above the cards, and hide the slicer.
+
+The grid's visual filter (Days Overdue > 0) still applies. With "Due in next 7 days" picked, the grid is empty because none of those tickets are overdue yet. If you'd rather it follow the KPI, remove that filter and rely on the buttons.
 
 ### Page 2: Action list (used live in the meeting)
 - Title from `[Action List Title]`.
