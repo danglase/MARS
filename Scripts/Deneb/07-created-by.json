@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Who creates tickets - top 10 accounts, shared logins emphasised. Fields: Tickets[Created By], Tickets[Raised On Shared Account], [Tickets].",
+  "description": "Who creates tickets - top 10 accounts, shared logins emphasised. Fields: Tickets[Created By], Tickets[Raised On Shared Account], [Tickets]. Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
   "data": {
     "name": "dataset"
   },
@@ -60,7 +60,8 @@
         "tooltip": true,
         "height": {
           "band": 0.62
-        }
+        },
+        "cursor": "pointer"
       },
       "encoding": {
         "color": {
@@ -76,8 +77,41 @@
               "#C9C9D6"
             ]
           }
+        },
+        "stroke": {
+          "condition": {
+            "param": "hover",
+            "empty": false,
+            "value": "#1A1A40"
+          },
+          "value": "#1A1A40"
+        },
+        "strokeWidth": {
+          "condition": {
+            "param": "hover",
+            "empty": false,
+            "value": 2
+          },
+          "value": 0
+        },
+        "opacity": {
+          "condition": {
+            "test": "datum['__selected__'] === 'off'",
+            "value": 0.3
+          },
+          "value": 1
         }
-      }
+      },
+      "params": [
+        {
+          "name": "hover",
+          "select": {
+            "type": "point",
+            "on": "pointerover",
+            "clear": "pointerout"
+          }
+        }
+      ]
     },
     {
       "mark": {
