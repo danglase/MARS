@@ -14,6 +14,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from expected_values import AS_OF, ROOT, load  # noqa: E402
 
+# Copy of DeptMap in Scripts/PowerQuery/03_Dimensions.m (DimAsset): change both.
 DEPT = {
     "Process": ["Extrusion", "Dry Process - Line A", "Dry Process - Line B", "DMH", "Line 7 Process", "Receivals", "IMS"],
     "Packing": ["SBL Pack 1", "SBL Pack 2", "SBL Pack 3", "SBL Pack 1 and Pack 2 Palletisers", "LBL Pack 5", "LBL Pack 6", "Line 7 Pack"],
@@ -55,7 +56,7 @@ def main() -> None:
     t = issues.groupby("Theme").size().rename("Issues").reset_index()
     dump("themes", t)
 
-    bands = pd.cut(issues["Age (days)"], [-1, 7, 14, 28, 10_000], labels=["0-7 days", "8-14 days", "15-28 days", "28+ days"])
+    bands = pd.cut(issues["Age (days)"], [-1, 7, 14, 28, 10_000], labels=["0-7 days", "8-14 days", "15-28 days", "29+ days"])
     g = issues.groupby(bands, observed=True).size().rename("Issues").reset_index().rename(columns={"Age (days)": "Age Band"})
     g["Age Band Sort"] = range(1, len(g) + 1)
     dump("ageing", g)

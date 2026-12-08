@@ -22,8 +22,8 @@
 // ============================================================================
 let
     // ---------- 1. Load ----------
-    // Works whether pAsOfDate was set up as Date, Date/Time or Text.
-    AsOf = Date.From(pAsOfDate),
+    // Works whether pAsOfDate was set up as Date, Date/Time or Text (d/mm/yyyy).
+    AsOf = Date.From(pAsOfDate, "en-AU"),
     Source = Csv.Document(
         File.Contents(pSourceFile),
         [Delimiter = ",", Columns = 17, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
@@ -121,9 +121,9 @@ let
         if [Age (days)] <= 7 then "0-7 days"
         else if [Age (days)] <= 14 then "8-14 days"
         else if [Age (days)] <= 28 then "15-28 days"
-        else "28+ days", type text),
+        else "29+ days", type text),
     AddAgeBandSort = Table.AddColumn(AddAgeBand, "Age Band Sort", each
-        List.PositionOf({"0-7 days", "8-14 days", "15-28 days", "28+ days"}, [Age Band]) + 1, Int64.Type),
+        List.PositionOf({"0-7 days", "8-14 days", "15-28 days", "29+ days"}, [Age Band]) + 1, Int64.Type),
     AddDaysOver = Table.AddColumn(AddAgeBandSort, "Days Overdue", each
         if [Due Date] <> null and [Due Date] < AsOf then Duration.Days(AsOf - [Due Date]) else null,
         type nullable number),
@@ -148,7 +148,7 @@ let
     AddTheme = Table.AddColumn(AddShared, "Theme", each
         if [Ticket Type] = "Scheduled Inspection" then "n/a (inspection)"
         else ThemeFor(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")), type text),
-    SafetyWords = {"injur", "health", "hazard", "estop", "guard"},
+    SafetyWords = {"injur", "health", "hazard", "estop", "e-stop", "e" & Character.FromNumber(8209) & "stop", " e stop", "guard"},
     AddSafety = Table.AddColumn(AddTheme, "People Safety Flag", each
         let t = Text.Lower(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")) in
         List.AnyTrue(List.Transform(SafetyWords, (k) => Text.Contains(t, k))), type logical),

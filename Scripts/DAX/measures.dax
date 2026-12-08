@@ -32,17 +32,20 @@ CALCULATE ( [Tickets], Tickets[Ticket Type] = "Scheduled Inspection" )
 
 
 // ---------------------------------------------------------------- Overdue (folder: Overdue)
+// Overdue = due date before the as-of date (Days Overdue is set in Power Query
+// from pAsOfDate), so these stay right if pAsOfDate moves to today.
+// At the 14 Feb extract this matches Status = "Overdue" exactly (17 ERs).
 [Overdue ERs] =
-CALCULATE ( [Event Reports], Tickets[Status] = "Overdue" )
+CALCULATE ( [Event Reports], Tickets[Days Overdue] > 0 )
 
 [% ERs Overdue] =
 DIVIDE ( [Overdue ERs], [Event Reports] )
 
 [Avg Days Overdue] =
-CALCULATE ( AVERAGE ( Tickets[Days Overdue] ), Tickets[Status] = "Overdue" )
+CALCULATE ( AVERAGE ( Tickets[Days Overdue] ), Tickets[Ticket Type] = "Event Report" )
 
 [Max Days Overdue] =
-CALCULATE ( MAX ( Tickets[Days Overdue] ), Tickets[Status] = "Overdue" )
+CALCULATE ( MAX ( Tickets[Days Overdue] ), Tickets[Ticket Type] = "Event Report" )
 
 // Overdue AND nobody has written anything on the ticket -> escalate these first
 [Overdue - No Update] =
@@ -60,15 +63,16 @@ CALCULATE ( [Event Reports], Tickets[Priority] = "High" )
 
 
 // ---------------------------------------------------------------- Flow (folder: Weekly flow)
-// New ERs raised in the as-of week (Mon -> as-of date) vs previous full week
+// New ERs raised in the as-of week (Mon -> as-of date) vs previous full week.
+// REMOVEFILTERS ( DimDate ) so the Week slicer can't blank these tiles.
 [New ERs This Week] =
-CALCULATE ( [Event Reports], DimDate[Weeks From As-Of] = 0 )
+CALCULATE ( [Event Reports], REMOVEFILTERS ( DimDate ), DimDate[Weeks From As-Of] = 0 )
 
 [New ERs Last Week] =
-CALCULATE ( [Event Reports], DimDate[Weeks From As-Of] = -1 )
+CALCULATE ( [Event Reports], REMOVEFILTERS ( DimDate ), DimDate[Weeks From As-Of] = -1 )
 
 [New ERs Prior 4 Wk Avg] =
-DIVIDE ( CALCULATE ( [Event Reports], DimDate[Weeks From As-Of] IN { -1, -2, -3, -4 } ), 4 )
+DIVIDE ( CALCULATE ( [Event Reports], REMOVEFILTERS ( DimDate ), DimDate[Weeks From As-Of] IN { -1, -2, -3, -4 } ), 4 )
 
 // ERs whose DUE DATE falls in the period on the axis (uses the inactive relationship)
 [ERs Due] =
@@ -148,10 +152,10 @@ RETURN
 // Table helpers: conditional-format icons need numbers, so these return text
 // (icon + word) and a matching font colour for Format > Cell elements > Font colour > Field value.
 [Update Label] =
-IF ( MAX ( Tickets[Has Update Comment] ), "Yes", "! None" )
+IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "Yes", "! None" )
 
 [Update Colour] =
-IF ( MAX ( Tickets[Has Update Comment] ), "#5A5A7A", "#FF3C14" )
+IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "#5A5A7A", "#FF3C14" )
 
 [Status Label] =
 SWITCH (

@@ -4,6 +4,7 @@
 // ============================================================================
 let
     Source   = Table.Distinct(Table.SelectColumns(Tickets, {"Asset", "Area", "Equipment"})),
+    // Same mapping is copied in Scripts/Tools/export_deneb_samples.py (DEPT): change both.
     DeptMap  = {
         {"Process",     {"Extrusion", "Dry Process - Line A", "Dry Process - Line B", "DMH", "Line 7 Process", "Receivals", "IMS"}},
         {"Packing",     {"SBL Pack 1", "SBL Pack 2", "SBL Pack 3", "SBL Pack 1 and Pack 2 Palletisers",
@@ -24,8 +25,9 @@ in
 // Spans first ticket created -> last due date, whole months, Monday weeks.
 // ============================================================================
 let
+    AsOf     = Date.From(pAsOfDate, "en-AU"),   // works whatever type the parameter is
     MinDate  = List.Min(Tickets[Created Date]),
-    MaxDate  = List.Max(List.RemoveNulls(Tickets[Due Date]) & {pAsOfDate}),
+    MaxDate  = List.Max(List.RemoveNulls(Tickets[Due Date]) & {AsOf}),
     Start    = Date.StartOfMonth(MinDate),
     End      = Date.EndOfMonth(MaxDate),
     Dates    = List.Dates(Start, Duration.Days(End - Start) + 1, #duration(1, 0, 0, 0)),
@@ -38,7 +40,7 @@ let
     AddDow   = Table.AddColumn(AddWLbl, "Weekday", each Date.ToText([Date], "ddd", "en-AU"), type text),
     AddDowN  = Table.AddColumn(AddDow, "Weekday No", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
     AddRelW  = Table.AddColumn(AddDowN, "Weeks From As-Of", each
-        Number.IntegerDivide(Duration.Days([Week Start] - Date.StartOfWeek(pAsOfDate, Day.Monday)), 7), Int64.Type),
+        Number.IntegerDivide(Duration.Days([Week Start] - Date.StartOfWeek(AsOf, Day.Monday)), 7), Int64.Type),
     AddCur   = Table.AddColumn(AddRelW, "Is As-Of Week", each [Weeks From As-Of] = 0, type logical)
 in
     AddCur
@@ -48,6 +50,6 @@ in
 // Query name: ReportInfo        (loaded, hidden)  -  exposes pAsOfDate to DAX
 // ============================================================================
 let
-    Source = #table(type table [#"As Of Date" = date], {{pAsOfDate}})
+    Source = #table(type table [#"As Of Date" = date], {{Date.From(pAsOfDate, "en-AU")}})
 in
     Source

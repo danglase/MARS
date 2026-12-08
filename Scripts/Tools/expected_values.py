@@ -22,7 +22,7 @@ THEMES = [
     ("Air lines", "air hose|airline|air line|pneumatic"),
     ("Product quality", "kibble|moisture|dye|density|foreign|rubber seal|wedgy|out of tolerance|over dispensing"),
 ]
-SAFETY = ["injur", "health", "hazard", "estop", "guard"]
+SAFETY = ["injur", "health", "hazard", "estop", "e-stop", "e\u2011stop", " e stop", "guard"]
 
 
 def theme(text: str) -> str:
@@ -86,7 +86,7 @@ def main() -> None:
     prior4 = er['Week Start'].between(wk0 - pd.Timedelta(days=28), wk0 - pd.Timedelta(days=7)).sum() / 4
     print(f"New ERs prior 4-wk avg    {prior4:.1f}")
     print(f"Avg age of issues (days)  {issues['Age (days)'].mean():.1f}")
-    bands = pd.cut(issues["Age (days)"], [-1, 7, 14, 28, 10_000], labels=["0-7", "8-14", "15-28", "28+"])
+    bands = pd.cut(issues["Age (days)"], [-1, 7, 14, 28, 10_000], labels=["0-7", "8-14", "15-28", "29+"])
     print(f"Issue age bands           {bands.value_counts().sort_index().to_dict()}")
     print(f"Safety-flagged issues     {issues['People Safety Flag'].sum()}  {issues.loc[issues['People Safety Flag'],'Ticket ID'].tolist()}")
 

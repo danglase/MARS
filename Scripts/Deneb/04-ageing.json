@@ -14,7 +14,7 @@
         "0-7 days",
         "8-14 days",
         "15-28 days",
-        "28+ days"
+        "29+ days"
       ],
       "axis": {
         "labelAngle": 0,
@@ -52,7 +52,7 @@
               "0-7 days",
               "8-14 days",
               "15-28 days",
-              "28+ days"
+              "29+ days"
             ],
             "range": [
               "#A3A3E0",
