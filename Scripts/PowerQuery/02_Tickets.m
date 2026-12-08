@@ -22,6 +22,8 @@
 // ============================================================================
 let
     // ---------- 1. Load ----------
+    // Works whether pAsOfDate was set up as Date, Date/Time or Text.
+    AsOf = Date.From(pAsOfDate),
     Source = Csv.Document(
         File.Contents(pSourceFile),
         [Delimiter = ",", Columns = 17, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
@@ -114,7 +116,7 @@ let
     AddShift = Table.AddColumn(AddHour, "Shift", each
         if [Created Hour] >= 6 and [Created Hour] < 18 then "Day" else "Night", type text),
     AddAge = Table.AddColumn(AddShift, "Age (days)", each
-        Duration.Days(pAsOfDate - [Created Date]), Int64.Type),
+        Duration.Days(AsOf - [Created Date]), Int64.Type),
     AddAgeBand = Table.AddColumn(AddAge, "Age Band", each
         if [Age (days)] <= 7 then "0-7 days"
         else if [Age (days)] <= 14 then "8-14 days"
@@ -123,12 +125,12 @@ let
     AddAgeBandSort = Table.AddColumn(AddAgeBand, "Age Band Sort", each
         List.PositionOf({"0-7 days", "8-14 days", "15-28 days", "28+ days"}, [Age Band]) + 1, Int64.Type),
     AddDaysOver = Table.AddColumn(AddAgeBandSort, "Days Overdue", each
-        if [Due Date] <> null and [Due Date] < pAsOfDate then Duration.Days(pAsOfDate - [Due Date]) else null,
+        if [Due Date] <> null and [Due Date] < AsOf then Duration.Days(AsOf - [Due Date]) else null,
         type nullable number),
     AddDueSoon = Table.AddColumn(AddDaysOver, "Due Next 7 Days", each
-        [Due Date] <> null and [Due Date] >= pAsOfDate and [Due Date] <= Date.AddDays(pAsOfDate, 7), type logical),
+        [Due Date] <> null and [Due Date] >= AsOf and [Due Date] <= Date.AddDays(AsOf, 7), type logical),
     AddDaysSinceUpdate = Table.AddColumn(AddDueSoon, "Days Since Update", each
-        Duration.Days(pAsOfDate - DateTime.Date([Status Last Updated])), Int64.Type),
+        Duration.Days(AsOf - DateTime.Date([Status Last Updated])), Int64.Type),
 
     // ---------- 9. Behavioural / quality flags ----------
     AddHasUpdate = Table.AddColumn(AddDaysSinceUpdate, "Has Update Comment", each [Ticket Comments] <> null, type logical),
