@@ -31,7 +31,7 @@ const col = (n, gap = G, x0 = M, width = W - 2 * M) => {
 };
 const r = (v) => Math.round(v * 10) / 10;
 
-function weeklyReview() {
+function overview() {
   const cards = [];
   // KPI row: hero is 1.35x a stat tile
   // even pixels: hero 258 + 5 x 186 + 5 gaps of 12 = 1248
@@ -43,12 +43,11 @@ function weeklyReview() {
   }
   const r2y = kpiY + kpiH + G, r2h = 240;
   const [[x1, w3], [x2], [x3]] = col(3);
-  cards.push(["Deneb 01: ERs raised per week", x1, r2y, w3, r2h]);
+  cards.push(["Deneb 01: ERs raised by day", x1, r2y, w3, r2h]);
   cards.push(["Deneb 02: Where the overdue work sits", x2, r2y, w3, r2h]);
   cards.push(["Deneb 03: Recurring themes", x3, r2y, w3, r2h]);
   const r3y = r2y + r2h + G, r3h = BODY_BOTTOM - r3y;
-  cards.push(["Table: Top overdue actions", M, r3y, 800, r3h]);
-  cards.push(["Deneb 04: How old is the open work?", M + 800 + G, r3y, W - 2 * M - 800 - G, r3h]);
+  cards.push(["Table: Top overdue actions (full width)", M, r3y, W - 2 * M, r3h]);
   return cards;
 }
 
@@ -92,15 +91,20 @@ function ticketDetail() {
 }
 
 // ---- drawing --------------------------------------------------------------
-const wordmark = (x, y) =>
-  `<text x="${x}" y="${y}" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="21" letter-spacing="1.5">MARS</text>`;
+// Real Mars wordmark, cut from the Mars Marketing Code PDF (white on transparent)
+const LOGO_H = 20, LOGO_X = 24, LOGO_Y = (HEADER - LOGO_H) / 2;
+const logoPng = fs.readFileSync(path.join(root, "brand", "mars-logo-white.png"));
+// box rounded up to an even 70px; the image keeps its aspect ratio inside it
+const LOGO_W = 2 * Math.ceil(LOGO_H * logoPng.readUInt32BE(16) / logoPng.readUInt32BE(20) / 2);
+const wordmark = () =>
+  `<image href="data:image/png;base64,${logoPng.toString("base64")}" x="${LOGO_X}" y="${LOGO_Y}" width="${LOGO_W}" height="${LOGO_H}"/>`;
 
 function pageSvg(cards, { header = true, filterRow = true } = {}) {
   const rects = cards.map(([, x, y, w, h]) =>
     `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="8" fill="${C.card}" stroke="${C.hair}" stroke-width="1"/>`).join("\n  ");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${C.page}"/>
-  ${header ? `<rect width="${W}" height="${HEADER}" fill="${C.blue}"/>\n  ${wordmark(24, 38)}` : ""}
+  ${header ? `<rect width="${W}" height="${HEADER}" fill="${C.blue}"/>\n  ${wordmark()}` : ""}
   ${rects}
 </svg>`;
 }
@@ -113,7 +117,7 @@ function tooltipSvg() {
 }
 
 const PAGES = [
-  ["01-weekly-review", "Weekly review", weeklyReview()],
+  ["01-overview", "Overview", overview()],
   ["02-action-list", "Action list", actionList()],
   ["03-trends-themes", "Trends & themes", trends()],
   ["04-data-health", "Data health", dataHealth()],
@@ -142,12 +146,14 @@ Shared on every page (except where noted):
 | Element | X | Y | W | H |
 |---|---|---|---|---|
 | Header band (in background, #0000A0) | 0 | 0 | 1280 | 60 |
-| Text box: "Event Report weekly review" (Segoe UI Semibold 14, white) | 104 | 16 | 300 | 28 |
-| Page navigator | 420 | 14 | 500 | 32 |
+| Mars logo (in background) | 24 | 20 | ${LOGO_W} | 20 |
+| Text box: "Events Report" (Segoe UI Semibold 14, white) | 108 | 16 | 160 | 28 |
+| Page navigator: Overview · Action list · Trends & themes · Data health | 300 | 14 | 500 | 32 |
 | Card: \`[Subtitle As Of]\` (right-aligned, #C9C9F0) | 1080 | 16 | 184 | 28 |
-| Slicer: Department | 16 | 72 | 160 | 36 |
-| Slicer: Area | 186 | 72 | 160 | 36 |
-| Slicer: Priority | 356 | 72 | 160 | 36 |
+| Slicer: Week | 16 | 72 | 160 | 36 |
+| Slicer: Department | 186 | 72 | 160 | 36 |
+| Slicer: Area | 356 | 72 | 160 | 36 |
+| Slicer: Priority | 526 | 72 | 160 | 36 |
 `;
 
 for (const [name, title, cards] of PAGES) {

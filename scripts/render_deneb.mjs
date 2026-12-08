@@ -17,7 +17,7 @@ const src = path.join(root, "deneb", "src");
 const config = JSON.parse(fs.readFileSync(path.join(src, "_config.json"), "utf8"));
 // Size of each chart in the mock-up (= the Deneb visual's size on the canvas)
 const SIZES = {
-  "01-weekly-priority": [384, 186], "02-area-overdue": [384, 186], "03-themes": [384, 186],
+  "01-raised-by-day": [384, 172], "02-area-overdue": [384, 186], "03-themes": [384, 186],
   "04-ageing": [412, 142], "05-raised-vs-due": [580, 230], "06-theme-heatmap": [580, 230],
   "07-created-by": [580, 200],
 };
@@ -30,7 +30,7 @@ for (const file of fs.readdirSync(src).filter((f) => !f.startsWith("_") && f.end
 
   const dataFile = path.join(root, "deneb", "sample-data", name.replace(/^\d+-/, "") + ".json");
   const rows = JSON.parse(fs.readFileSync(dataFile, "utf8")).map((r) => {
-    for (const k of Object.keys(r)) if (/Date|Week Start/.test(k) && r[k]) r[k] = new Date(r[k]);
+    for (const k of Object.keys(r)) if (/Date|Week Start|^Date$/.test(k) && r[k]) r[k] = new Date(r[k]);
     return r;
   });
   const [w, h] = SIZES[name] ?? [400, 220];

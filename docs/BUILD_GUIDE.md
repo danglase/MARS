@@ -61,17 +61,22 @@ Housekeeping:
 
 ## 4. Report
 
-Design rules, palette and layout are in `docs/DESIGN.md`. Target look: `mockup/01-weekly-review.png` and `mockup/03-trends-and-health.png`.
+Design rules, palette and layout are in `docs/DESIGN.md`. Target look: `mockup/01-overview.png` and `mockup/03-trends-and-health.png`.
 
 ### 4a. Theme, canvas, shared chrome
 1. **View > Themes > Browse for themes** and pick `theme/mars-er-theme.json`. Canvas: 16:9, 1280×720.
-2. Header (build once, then copy to every page):
-   - Rectangle, 1280×60, fill `#0000A0`, no border (already in the background images, so only needed if you skip them).
-   - Text box "MARS", Segoe UI Bold 18, white.
-   - Text box "Event Report weekly review", Semibold 14, white.
+2. Header (the blue band and the Mars logo are already in the background images; positions are in `backgrounds/LAYOUT.md`):
+   - Mars logo: in the background. If you need it as a separate visual, use `brand/mars-logo-white.png` (Insert > Image, 70×20 at X 24, Y 20).
+   - Text box "Events Report", Segoe UI Semibold 14, white, at X 108.
+   - Rename the first page **Overview** (double-click the page tab).
    - **Page navigator** (Insert > Buttons > Navigator > Page navigator). Default: transparent fill, text `#C9C9F0`. Selected: fill `#00D7B9`, text `#0000A0` bold, fully rounded.
    - Card bound to `[Subtitle As Of]`, transparent, text `#C9C9F0`, right-aligned.
-3. Filter row at Y 72: three **dropdown** slicers, `DimAsset[Department]`, `DimAsset[Area]`, `Tickets[Priority]`, each 160×36 (exact positions in `backgrounds/LAYOUT.md`). Sync them on all pages (**View > Sync slicers**). No other slicers anywhere.
+3. Filter row at Y 72: four **dropdown** slicers, each 160×36 (positions in `backgrounds/LAYOUT.md`). Sync them on all pages (**View > Sync slicers**). No other slicers anywhere.
+   - **Week**: `DimDate[Week]` (shows "Wk 15 Jan"). In Data view, set `DimDate[Week]` to **Sort by column > Week Start** so the weeks list in date order. Single-select on, with "All" allowed.
+   - **Department**: `DimAsset[Department]`.
+   - **Area**: `DimAsset[Area]`.
+   - **Priority**: `Tickets[Priority]`.
+   - The Week slicer filters on the date an ER was **created**. Picking a week therefore narrows every visual to ERs raised that week, which is what you want for "what came in last week?". The **New this week** tile compares weeks itself, so turn the Week slicer's interaction with that tile off (select the slicer > **Format > Edit interactions** > click ⃠ on the tile).
 4. Layout: 16px page margin, 12px gutters. Every visual keeps the theme's white card with 8px radius.
 
 ### 4b. Install Deneb
@@ -86,28 +91,27 @@ Design rules, palette and layout are in `docs/DESIGN.md`. Target look: `mockup/0
 
 | Spec file (paste from `deneb/`) | Page | Fields to drag in (exact names) | Card title / subtitle |
 |---|---|---|---|
-| `01-weekly-priority.json` | 1 | `DimDate[Week Start]`, `Tickets[Priority]`, `Tickets[Priority Sort]`, `[Event Reports]` | ERs raised per week / by priority |
+| `01-raised-by-day.json` | 1 | `DimDate[Date]`, `Tickets[Priority]`, `Tickets[Priority Sort]`, `[Event Reports]` | ERs raised by day / by priority |
 | `02-area-overdue.json` | 1 | `DimAsset[Area]`, `[Event Reports]`, `[Overdue ERs]` | Where the overdue work sits / top 8 areas |
 | `03-themes.json` | 1, 3 | `Tickets[Theme]`, `[Issues]` | Recurring themes / 2+ issues with the same root cause |
-| `04-ageing.json` | 1 | `Tickets[Age Band]`, `[Issues]` | How old is the open work? |
+| `04-ageing.json` | optional (removed from Overview) | `Tickets[Age Band]`, `[Issues]` | How old is the open work? |
 | `05-raised-vs-due.json` | 3 | `DimDate[Week Start]`, `[Event Reports]`, `[ERs Due]`, `[As Of Date]` | Are we keeping up? |
 | `06-theme-heatmap.json` | 3 | `Tickets[Theme]`, `DimAsset[Department]`, `[Issues]` | Where each theme lands |
 | `07-created-by.json` | 4 | `Tickets[Created By]`, `Tickets[Raised On Shared Account]`, `[Tickets]` | Who raises tickets |
 
 Card titles: use the visual's own **Title** (Segoe UI Semibold 12, `#1A1A40`) and **Subtitle** (10, `#5A5A7A`). The specs leave axis titles off on purpose, so the card title says what is plotted.
 
-> Tips: if a chart renders blank, open the **Data** tab in the Deneb editor and compare its column names to the table above. Date columns arrive as dates, so keep `DimDate[Week Start]` as a Date type, not a date hierarchy (right-click the field > *Week Start*, not *Date Hierarchy*).
+> Tips: if a chart renders blank, open the **Data** tab in the Deneb editor and compare its column names to the table above. Date columns arrive as dates, so drag in `DimDate[Date]` / `DimDate[Week Start]` as plain dates, not a date hierarchy (click the arrow on the field in the well and pick the field name, not *Date Hierarchy*).
 
-### Page 1: Weekly review
-Page filter: `Tickets[Ticket Type]` = Event Report. On the **ageing** visual, set the Ticket Type filter to Event Report + Abnormality, so it overrides the page filter for that visual only.
+### Page 1: Overview
+Page filter: `Tickets[Ticket Type]` = Event Report.
 
 | Visual | Build |
 |---|---|
 | **Hero tile**: Overdue ERs | New **Card** visual. Value `[Overdue ERs]`, 44pt, colour `#0000A0`. Label "Overdue ERs". Reference label `[KPI Overdue Subtitle]` |
 | 5 stat tiles | New Card visual with 5 values: `[Event Reports]` ("Open ERs"), `[Overdue - No Update]`, `[Due Next 7 Days]`, `[High Priority Open]`, `[New ERs This Week]` (reference label `[KPI New Subtitle]`). Values 24pt `#1A1A40`, labels 10pt `#5A5A7A`. No accent bars or coloured numbers: the hero is the only loud number |
 | 3 Deneb charts | specs 01, 02, 03 (see 4c), one row, equal widths |
-| Table: Top overdue actions | Ticket, Area, Priority, Days Overdue, Status Updated By, `[Update Label]` (rename it "Update"), Summary. Filter Status = Overdue, Top N 8 by Days Overdue. **Days Overdue**: background colour from field value `[Days Overdue Colour]`. **Update**: font colour from field value `[Update Colour]`, which turns "! None" red. Header and gridlines come from the theme. Tooltip: tooltip page (below) |
-| Deneb: ageing | spec 04 |
+| Table: Top overdue actions (full width, 1248 wide) | Ticket, Area, Equipment, Priority, Due Date, Days Overdue (rename "Days late"), Status Updated By (rename "Last update by"), `[Update Label]` (rename "Update"), Summary. Filter Status = Overdue, sort by Days Overdue descending; the table scrolls past the first 7 rows. Row padding 3px. **Days Overdue**: background colour from field value `[Days Overdue Colour]`. **Update**: font colour from field value `[Update Colour]`, which turns "! None" red. Header and gridlines come from the theme. Tooltip: tooltip page (below) |
 
 ### Page 2: Action list (used live in the meeting)
 - Title from `[Action List Title]`.

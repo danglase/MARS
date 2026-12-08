@@ -53,11 +53,11 @@ Text is never drawn in a series colour. Values and labels use the ink colours, a
 
 ## Layout (1280 × 720)
 ```
-┌ header 60px: MARS · title · page pills · "Data as at" ────────────────┐
-│ filter row: Department ▾  Area ▾  Priority ▾  (synced on every page)  │
+┌ header 60px: MARS logo · Events Report · page pills · "Data as at" ──┐
+│ filters: Week ▾  Department ▾  Area ▾  Priority ▾  (synced)           │
 │ [ HERO 17 overdue ] [Open] [No update] [Due 7d] [High] [New this wk]   │
-│ [ ERs per week   ] [ Where overdue sits ] [ Recurring themes ]         │
-│ [ Top overdue actions (table, 800px)    ] [ Age of open work ]         │
+│ [ ERs raised by day ] [ Where overdue sits ] [ Recurring themes ]      │
+│ [ Top overdue actions (full-width table)                           ]   │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 16px page margin, 12px gutters, every visual in a white card. One filter row sits above everything it filters, and charts never have their own filters.

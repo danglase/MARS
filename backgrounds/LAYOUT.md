@@ -10,14 +10,16 @@ Shared on every page (except where noted):
 | Element | X | Y | W | H |
 |---|---|---|---|---|
 | Header band (in background, #0000A0) | 0 | 0 | 1280 | 60 |
-| Text box: "Event Report weekly review" (Segoe UI Semibold 14, white) | 104 | 16 | 300 | 28 |
-| Page navigator | 420 | 14 | 500 | 32 |
+| Mars logo (in background) | 24 | 20 | 70 | 20 |
+| Text box: "Events Report" (Segoe UI Semibold 14, white) | 108 | 16 | 160 | 28 |
+| Page navigator: Overview · Action list · Trends & themes · Data health | 300 | 14 | 500 | 32 |
 | Card: `[Subtitle As Of]` (right-aligned, #C9C9F0) | 1080 | 16 | 184 | 28 |
-| Slicer: Department | 16 | 72 | 160 | 36 |
-| Slicer: Area | 186 | 72 | 160 | 36 |
-| Slicer: Priority | 356 | 72 | 160 | 36 |
+| Slicer: Week | 16 | 72 | 160 | 36 |
+| Slicer: Department | 186 | 72 | 160 | 36 |
+| Slicer: Area | 356 | 72 | 160 | 36 |
+| Slicer: Priority | 526 | 72 | 160 | 36 |
 
-## Weekly review: `01-weekly-review.png`
+## Overview: `01-overview.png`
 
 | Card | X | Y | W | H |
 |---|---|---|---|---|
@@ -27,11 +29,10 @@ Shared on every page (except where noted):
 | Tile: Due in next 7 days | 682 | 120 | 186 | 88 |
 | Tile: High priority | 880 | 120 | 186 | 88 |
 | Tile: New this week | 1078 | 120 | 186 | 88 |
-| Deneb 01: ERs raised per week | 16 | 220 | 408 | 240 |
+| Deneb 01: ERs raised by day | 16 | 220 | 408 | 240 |
 | Deneb 02: Where the overdue work sits | 436 | 220 | 408 | 240 |
 | Deneb 03: Recurring themes | 856 | 220 | 408 | 240 |
-| Table: Top overdue actions | 16 | 472 | 800 | 232 |
-| Deneb 04: How old is the open work? | 828 | 472 | 436 | 232 |
+| Table: Top overdue actions (full width) | 16 | 472 | 1248 | 232 |
 
 ## Action list: `02-action-list.png`
 

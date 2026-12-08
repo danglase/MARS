@@ -42,9 +42,10 @@ def main() -> None:
     issues = df[df["Ticket Type"] != "Scheduled Inspection"]
     sort = {"High": 1, "Medium": 2, "Low": 3, "Not set": 4}
 
-    w = er.groupby(["Week Start", "Priority"]).size().rename("Event Reports").reset_index()
-    w["Priority Sort"] = w["Priority"].map(sort)
-    dump("weekly-priority", w)
+    d = er.groupby(["Created Date", "Priority"]).size().rename("Event Reports").reset_index()
+    d = d.rename(columns={"Created Date": "Date"})
+    d["Priority Sort"] = d["Priority"].map(sort)
+    dump("raised-by-day", d)
 
     a = er.groupby("Area").agg(**{"Event Reports": ("Status", "size"),
                                   "Overdue ERs": ("Status", lambda s: (s == "Overdue").sum())}).reset_index()

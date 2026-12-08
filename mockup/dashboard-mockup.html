@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Mock-up – ER Weekly Review</title>
+<title>Mock-up – Events Report</title>
 <!-- Design reference for the Power BI build (1280x720 canvas per page).
      Charts are the real Deneb specs from deneb/ rendered with Vega-Lite against
      deneb/sample-data (npm run deneb). Tiles, slicers and the table are native
@@ -20,7 +20,7 @@
   .p2{grid-template-rows:60px 36px 286px 1fr}
 
   header{margin:0 -16px;background:var(--mars-blue);color:#fff;display:flex;align-items:center;gap:20px;padding:0 24px}
-  .wordmark{font-weight:800;font-size:21px;letter-spacing:1.5px}
+  .logo{height:20px;width:70px;object-fit:contain;display:block}
   header h1{font-size:16px;font-weight:600}
   nav{display:flex;gap:4px;margin-left:12px}
   nav span{font-size:12px;padding:6px 12px;border-radius:16px;color:#C9C9F0}
@@ -51,14 +51,14 @@
 
   .row{display:grid;gap:12px}
   .r3{grid-template-columns:repeat(3,1fr)}
-  .rT{grid-template-columns:800px 436px}
+  .rT{grid-template-columns:1fr}
   .r2{grid-template-columns:1fr 1fr}
 
   table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
   th{color:var(--ink-2);font-weight:600;text-align:left;padding:3px 8px;border-bottom:1px solid var(--hair);font-size:11px}
   td{padding:3px 8px;border-bottom:1px solid var(--hair);white-space:nowrap}
   td.num{text-align:right}
-  td.sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;color:var(--ink-2)}
+  td.sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px;color:var(--ink-2)}
   .t3{background:#FFE2DB} .t2{background:#FFEEE9} .t1{background:#FFF7F5}
   .stack{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
   .mini .value{font-size:26px}
@@ -66,19 +66,20 @@
 </head>
 <body>
 
-<!-- ======================= PAGE 1: WEEKLY REVIEW ======================= -->
+<!-- ======================= PAGE 1: OVERVIEW ======================= -->
 <div class="page p1">
   <header>
-    <span class="wordmark">MARS</span><h1>Event Report weekly review</h1>
-    <nav><span class="on">Weekly review</span><span>Action list</span><span>Trends &amp; themes</span><span>Data health</span></nav>
+    <img class="logo" src="../brand/mars-logo-white.png" alt="Mars"><h1>Events Report</h1>
+    <nav><span class="on">Overview</span><span>Action list</span><span>Trends &amp; themes</span><span>Data health</span></nav>
     <span class="asof">Data as at 14 Feb 2024</span>
   </header>
 
   <div class="filters">
+    <div class="f"><span><b>Week</b>All</span>▾</div>
     <div class="f"><span><b>Department</b>All</span>▾</div>
     <div class="f"><span><b>Area</b>All</span>▾</div>
     <div class="f"><span><b>Priority</b>All</span>▾</div>
-    <span class="note">Event Reports only · ageing also counts abnormalities</span>
+    <span class="note">Event Reports only</span>
   </div>
 
   <section class="kpis">
@@ -95,7 +96,7 @@
   </section>
 
   <section class="row r3">
-    <div class="card"><h2>ERs raised per week</h2><p class="sub">by priority · week of 12 Feb is in progress</p><img src="charts/01-weekly-priority.svg" alt="ERs raised per week by priority"></div>
+    <div class="card"><h2>ERs raised by day</h2><p class="sub">by priority · pick a week to zoom in</p><img src="charts/01-raised-by-day.svg" alt="ERs raised by day by priority"></div>
     <div class="card"><h2>Where the overdue work sits</h2><p class="sub">top 8 areas, most overdue first</p><img src="charts/02-area-overdue.svg" alt="ERs by area split overdue vs not yet due"></div>
     <div class="card"><h2>Recurring themes</h2><p class="sub">issues sharing a root cause (2 or more)</p><img src="charts/03-themes.svg" alt="Issues by recurring theme"></div>
   </section>
@@ -103,20 +104,17 @@
   <section class="row rT">
     <div class="card"><h2>Top overdue actions</h2><p class="sub">most days past due first · hover for full text · right-click → Ticket detail</p>
       <table>
-        <thead><tr><th>Ticket</th><th>Area</th><th>Priority</th><th>Days late</th><th>Last update by</th><th>Update</th><th>Summary</th></tr></thead>
+        <thead><tr><th>Ticket</th><th>Area</th><th>Equipment</th><th>Priority</th><th>Due</th><th>Days late</th><th>Last update by</th><th>Update</th><th>Summary</th></tr></thead>
         <tbody>
-          <tr><td><b>ER-13</b></td><td>Line 7 Process</td><td>Not set</td><td class="num t3">25</td><td>Chris</td><td>Yes</td><td class="sum">Elbow dropped into lung stuffer – no E-stop found</td></tr>
-          <tr><td><b>ER-2</b></td><td>LBL Pack 6</td><td>Not set</td><td class="num t3">19</td><td>Jared</td><td><span class="flag crit"><i>!</i>None</span></td><td class="sum">Miscounting of bags, early firing of steps</td></tr>
-          <tr><td><b>ER-30</b></td><td>Line 7 Process</td><td>Not set</td><td class="num t3">17</td><td>Leon</td><td>Yes</td><td class="sum">Oven shutdown during run, zone temps low</td></tr>
-          <tr><td><b>ER-34</b></td><td>SBL Pack 3</td><td>Not set</td><td class="num t3">16</td><td>Graham</td><td>Yes</td><td class="sum">#1 O2 sensor reads incorrectly</td></tr>
-          <tr><td><b>ER-11</b></td><td>SBL Pack 2</td><td>Not set</td><td class="num t2">14</td><td>Chris</td><td>Yes</td><td class="sum">Air hose loose – blew off on restart</td></tr>
-          <tr><td><b>ER-6</b></td><td>DMH</td><td>Not set</td><td class="num t2">14</td><td>Jason</td><td>Yes</td><td class="sum">Micros over-dispensing, out of tolerance</td></tr>
-          <tr><td><b>ER-16</b></td><td>SBL Pack 1</td><td>Not set</td><td class="num t2">14</td><td>Chris</td><td>Yes</td><td class="sum">Baler splice breaks – Sealer 2 brake won't release</td></tr>
+          <tr><td><b>ER-13</b></td><td>Line 7 Process</td><td>Jerky Batching</td><td>Not set</td><td>20 Jan</td><td class="num t3">25</td><td>Chris</td><td>Yes</td><td class="sum">Elbow dropped into lung stuffer – no E-stop found; drive and flights damaged</td></tr>
+          <tr><td><b>ER-2</b></td><td>LBL Pack 6</td><td>Pack 6 Palletiser</td><td>Not set</td><td>26 Jan</td><td class="num t3">19</td><td>Jared</td><td><span class="flag crit"><i>!</i>None</span></td><td class="sum">Miscounting of bags and early firing of steps from bad sensor reads</td></tr>
+          <tr><td><b>ER-30</b></td><td>Line 7 Process</td><td>Jerky Oven</td><td>Not set</td><td>28 Jan</td><td class="num t3">17</td><td>Leon</td><td>Yes</td><td class="sum">Oven shut down mid-run twice, zone temps 175–185°</td></tr>
+          <tr><td><b>ER-34</b></td><td>SBL Pack 3</td><td>Pack 3 Bagger</td><td>Not set</td><td>29 Jan</td><td class="num t3">16</td><td>Graham</td><td>Yes</td><td class="sum">#1 O2 sensor reads incorrectly, dips below set point</td></tr>
+          <tr><td><b>ER-11</b></td><td>SBL Pack 2</td><td>Pack 2 Bagger</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td>Yes</td><td class="sum">Air hose loose, blew off on restart – part hard to find</td></tr>
+          <tr><td><b>ER-6</b></td><td>DMH</td><td>Micros Outfeed</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Jason</td><td>Yes</td><td class="sum">Micros delivered out of tolerance – over-dispensing</td></tr>
+          <tr><td><b>ER-16</b></td><td>SBL Pack 1</td><td>Pack 1 Baler</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td>Yes</td><td class="sum">Bale splice breaks when switching to Sealer 2 roll – brake won't release</td></tr>
         </tbody>
       </table>
-    </div>
-    <div class="card"><h2>How old is the open work?</h2><p class="sub">ERs + abnormalities by age · darker = older</p>
-      <img src="charts/04-ageing.svg" alt="Open issues by age band">
     </div>
   </section>
 </div>
@@ -124,11 +122,12 @@
 <!-- ======================= PAGE 3: TRENDS & THEMES + DATA HEALTH ======================= -->
 <div class="page p2">
   <header>
-    <span class="wordmark">MARS</span><h1>Event Report weekly review</h1>
-    <nav><span>Weekly review</span><span>Action list</span><span class="on">Trends &amp; themes</span><span>Data health</span></nav>
+    <img class="logo" src="../brand/mars-logo-white.png" alt="Mars"><h1>Events Report</h1>
+    <nav><span>Overview</span><span>Action list</span><span class="on">Trends &amp; themes</span><span>Data health</span></nav>
     <span class="asof">Data as at 14 Feb 2024</span>
   </header>
   <div class="filters">
+    <div class="f"><span><b>Week</b>All</span>▾</div>
     <div class="f"><span><b>Department</b>All</span>▾</div>
     <div class="f"><span><b>Area</b>All</span>▾</div>
     <div class="f"><span><b>Priority</b>All</span>▾</div>
