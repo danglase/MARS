@@ -30,7 +30,7 @@ for (const file of fs.readdirSync(specDir).filter((f) => f.endsWith(".json")).so
 
   const dataFile = path.join(sampleDir, name.replace(/^\d+-/, "") + ".json");
   const rows = JSON.parse(fs.readFileSync(dataFile, "utf8")).map((r) => {
-    for (const k of Object.keys(r)) if (/Date|Week Start|^Date$/.test(k) && r[k]) r[k] = new Date(r[k]);
+    for (const k of Object.keys(r)) if (/Date|Week Start/.test(k) && r[k]) r[k] = new Date(r[k]);
     return r;
   });
   const [w, h] = SIZES[name] ?? [400, 220];

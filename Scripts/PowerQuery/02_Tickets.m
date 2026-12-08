@@ -22,6 +22,7 @@
 // ============================================================================
 let
     // ---------- 1. Load ----------
+    AsOf = ReportInfo{0}[As Of Date],   // pAsOfDate, already coerced to a date
     Source = Csv.Document(
         File.Contents(pSourceFile),
         [Delimiter = ",", Columns = 17, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
@@ -49,8 +50,9 @@ let
 
     // ---------- 2. Remove blank rows, blank strings -> null ----------
     NoBlankRows = Table.SelectRows(Renamed, each Text.Trim([Created]) <> ""),
-    TextCols = Table.ColumnNames(NoBlankRows),
-    Trimmed = Table.TransformColumns(NoBlankRows,
+    DropClosing = Table.RemoveColumns(NoBlankRows, {"Closing Comment"}),
+    TextCols = Table.ColumnNames(DropClosing),
+    Trimmed = Table.TransformColumns(DropClosing,
         List.Transform(TextCols, (c) => {c, each let t = Text.Trim(_) in if t = "" then null else t, type nullable text})
     ),
 
@@ -66,10 +68,9 @@ let
         {"Summary",         CleanText, type nullable text},
         {"Ticket Comments", CleanText, type nullable text}
     }),
-    DropClosing = Table.RemoveColumns(CleanedText, {"Closing Comment"}),
 
     // ---------- 4. Types (Australian dates) ----------
-    Typed = Table.TransformColumnTypes(DropClosing, {
+    Typed = Table.TransformColumnTypes(CleanedText, {
         {"Created",             type datetime},
         {"Due Date",            type date},
         {"Form Last Updated",   type datetime},
@@ -91,10 +92,9 @@ let
 
     // ---------- 6. Asset split ----------
     Arrow = " " & Character.FromNumber(10145) & " ",   // " ➡ " (U+27A1)
-    AddArea = Table.AddColumn(AddLabel, "Area", each
-        if Text.Contains([Asset], Arrow) then Text.BeforeDelimiter([Asset], Arrow) else [Asset], type text),
-    AddEquip = Table.AddColumn(AddArea, "Equipment", each
-        if Text.Contains([Asset], Arrow) then Text.AfterDelimiter([Asset], Arrow) else [Asset], type text),
+    // No arrow -> both columns get the whole Asset
+    AddArea = Table.AddColumn(AddLabel, "Area", each List.First(Text.Split([Asset], Arrow)), type text),
+    AddEquip = Table.AddColumn(AddArea, "Equipment", each List.Last(Text.Split([Asset], Arrow)), type text),
 
     // ---------- 7. Priority split ----------
     AddPriority = Table.AddColumn(AddEquip, "Priority", each
@@ -114,21 +114,21 @@ let
     AddShift = Table.AddColumn(AddHour, "Shift", each
         if [Created Hour] >= 6 and [Created Hour] < 18 then "Day" else "Night", type text),
     AddAge = Table.AddColumn(AddShift, "Age (days)", each
-        Duration.Days(pAsOfDate - [Created Date]), Int64.Type),
+        Duration.Days(AsOf - [Created Date]), Int64.Type),
     AddAgeBand = Table.AddColumn(AddAge, "Age Band", each
         if [Age (days)] <= 7 then "0-7 days"
         else if [Age (days)] <= 14 then "8-14 days"
         else if [Age (days)] <= 28 then "15-28 days"
-        else "28+ days", type text),
+        else "29+ days", type text),
     AddAgeBandSort = Table.AddColumn(AddAgeBand, "Age Band Sort", each
-        List.PositionOf({"0-7 days", "8-14 days", "15-28 days", "28+ days"}, [Age Band]) + 1, Int64.Type),
+        List.PositionOf({"0-7 days", "8-14 days", "15-28 days", "29+ days"}, [Age Band]) + 1, Int64.Type),
     AddDaysOver = Table.AddColumn(AddAgeBandSort, "Days Overdue", each
-        if [Due Date] <> null and [Due Date] < pAsOfDate then Duration.Days(pAsOfDate - [Due Date]) else null,
+        if [Due Date] <> null and [Due Date] < AsOf then Duration.Days(AsOf - [Due Date]) else null,
         type nullable number),
     AddDueSoon = Table.AddColumn(AddDaysOver, "Due Next 7 Days", each
-        [Due Date] <> null and [Due Date] >= pAsOfDate and [Due Date] <= Date.AddDays(pAsOfDate, 7), type logical),
+        [Due Date] <> null and [Due Date] >= AsOf and [Due Date] <= Date.AddDays(AsOf, 7), type logical),
     AddDaysSinceUpdate = Table.AddColumn(AddDueSoon, "Days Since Update", each
-        Duration.Days(pAsOfDate - DateTime.Date([Status Last Updated])), Int64.Type),
+        Duration.Days(AsOf - DateTime.Date([Status Last Updated])), Int64.Type),
 
     // ---------- 9. Behavioural / quality flags ----------
     AddHasUpdate = Table.AddColumn(AddDaysSinceUpdate, "Has Update Comment", each [Ticket Comments] <> null, type logical),
@@ -137,22 +137,25 @@ let
         List.Contains(SharedAccounts, [Created By]), type logical),
 
     // ---------- 10. Recurring theme + safety keyword ----------
-    ThemeFor = (txt as nullable text) as text =>
+    // Summary + comments, lower case, hyphens -> spaces, with a leading space so
+    // " e stop" matches "E-stop" / "e stop" at the start of the text too.
+    Separators = " -" & Character.FromNumber(8209),   // space, hyphen, non-breaking hyphen
+    AddSearch = Table.AddColumn(AddShared, "Search Text", each
         let
-            t    = Text.Lower(txt ?? ""),
-            hits = Table.SelectRows(ThemeRules, (r) => List.AnyTrue(List.Transform(r[KeywordList], (k) => Text.Contains(t, k))))
+            t     = Text.Lower(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")),
+            words = List.Select(Text.SplitAny(t, Separators), each _ <> "")
         in
-            if Table.IsEmpty(hits) then "Other / one-off" else hits{0}[Theme],
-    AddTheme = Table.AddColumn(AddShared, "Theme", each
+            " " & Text.Combine(words, " "), type text),
+    Rules = List.Buffer(Table.ToRecords(ThemeRules)),
+    HasAny = (t as text, words as list) as logical => List.MatchesAny(words, (k) => Text.Contains(t, k)),
+    AddTheme = Table.AddColumn(AddSearch, "Theme", each
         if [Ticket Type] = "Scheduled Inspection" then "n/a (inspection)"
-        else ThemeFor(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")), type text),
-    SafetyWords = {"injur", "health", "hazard", "estop", "guard"},
-    AddSafety = Table.AddColumn(AddTheme, "People Safety Flag", each
-        let t = Text.Lower(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")) in
-        List.AnyTrue(List.Transform(SafetyWords, (k) => Text.Contains(t, k))), type logical),
+        else (List.First(List.Select(Rules, (r) => HasAny([Search Text], r[KeywordList])), [Theme = "Other / one-off"]))[Theme], type text),
+    SafetyWords = {"injur", "health", "hazard", "estop", " e stop", "guard"},
+    AddSafety = Table.AddColumn(AddTheme, "People Safety Flag", each HasAny([Search Text], SafetyWords), type logical),
 
     // ---------- 11. Tidy ----------
-    Removed = Table.RemoveColumns(AddSafety, {"Priority Raw", "Form Updated By"}),
+    Removed = Table.RemoveColumns(AddSafety, {"Priority Raw", "Form Updated By", "Search Text"}),
     Reordered = Table.ReorderColumns(Removed, {
         "Row Key", "Ticket", "Ticket ID", "Ticket No", "Ticket Type", "Form", "Folder",
         "Status", "Status Sort", "Priority", "Priority Sort", "Priority Impact",

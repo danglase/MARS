@@ -16,10 +16,6 @@
       "as": "Not yet due"
     },
     {
-      "calculate": "datum.Overdue * 1000 + (datum['Event Reports'] || 0)",
-      "as": "SortKey"
-    },
-    {
       "window": [
         {
           "op": "row_number",
@@ -28,7 +24,11 @@
       ],
       "sort": [
         {
-          "field": "SortKey",
+          "field": "Overdue",
+          "order": "descending"
+        },
+        {
+          "field": "Not yet due",
           "order": "descending"
         }
       ]
@@ -45,10 +45,6 @@
         "Status",
         "Count"
       ]
-    },
-    {
-      "calculate": "datum.Status === 'Overdue' ? 1 : 2",
-      "as": "StatusOrder"
     }
   ],
   "encoding": {
@@ -56,9 +52,9 @@
       "field": "Area",
       "type": "nominal",
       "sort": {
-        "field": "SortKey",
-        "op": "max",
-        "order": "descending"
+        "field": "Rank",
+        "op": "min",
+        "order": "ascending"
       },
       "axis": {
         "grid": false,
@@ -105,9 +101,8 @@
           }
         },
         "order": {
-          "field": "StatusOrder",
-          "type": "quantitative",
-          "aggregate": "min"
+          "field": "Status",
+          "sort": "descending"
         }
       }
     },
