@@ -91,7 +91,10 @@ Design rules, palette and layout are in `Docs/DESIGN.md`. Target look: `Images/M
 2. Drag in the fields listed in the table below. **The field names must match exactly**, because the specs refer to them by display name. If Power BI shows `Sum of …` or `First …`, rename the field in the visual (double-click it in the well), or set it to **Don't summarize**.
 3. **… > Edit**. Choose **Vega-Lite** and an **empty** template, then **Create**.
 4. Delete everything in the **Specification** tab, paste the whole file from `Scripts/Deneb/` (config is already inside), and click **Apply** (Ctrl+Enter).
-5. Turn on **Settings > Cross-filtering / Cross-highlighting** if you want click-to-filter. Tooltips already work through `"tooltip": true`.
+5. In the Deneb editor's **Settings** tab, turn on **Cross-filtering** (and **Cross-highlighting** if you want other visuals to highlight it). Every spec is already set up for it:
+   - **Hover:** the mark under the pointer gets an ink outline.
+   - **Click:** the clicked mark filters the rest of the page, and every other mark in the chart fades to 30%. Ctrl+click adds more. Click empty space to clear.
+   - Tooltips work through `"tooltip": true`.
 
 | Spec file (paste from `Scripts/Deneb/`) | Page | Fields to drag in (exact names) | Card title / subtitle |
 |---|---|---|---|

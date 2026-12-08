@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Top 8 areas by overdue ERs (then total), overdue share in red. Fields: DimAsset[Area], [Event Reports], [Overdue ERs].",
+  "description": "Top 8 areas by overdue ERs (then total), overdue share in red. Fields: DimAsset[Area], [Event Reports], [Overdue ERs]. Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
   "data": {
     "name": "dataset"
   },
@@ -67,18 +67,16 @@
       "mark": {
         "type": "bar",
         "cornerRadius": 0,
-        "stroke": "#FFFFFF",
-        "strokeWidth": 2,
         "tooltip": true,
         "height": {
           "band": 0.62
-        }
+        },
+        "cursor": "pointer"
       },
       "encoding": {
         "x": {
           "field": "Count",
           "type": "quantitative",
-          "aggregate": "sum",
           "axis": {
             "tickCount": 4,
             "grid": true,
@@ -103,8 +101,41 @@
         "order": {
           "field": "Status",
           "sort": "descending"
+        },
+        "stroke": {
+          "condition": {
+            "param": "hover",
+            "empty": false,
+            "value": "#1A1A40"
+          },
+          "value": "#FFFFFF"
+        },
+        "strokeWidth": {
+          "condition": {
+            "param": "hover",
+            "empty": false,
+            "value": 2
+          },
+          "value": 2
+        },
+        "opacity": {
+          "condition": {
+            "test": "datum['__selected__'] === 'off'",
+            "value": 0.3
+          },
+          "value": 1
         }
-      }
+      },
+      "params": [
+        {
+          "name": "hover",
+          "select": {
+            "type": "point",
+            "on": "pointerover",
+            "clear": "pointerout"
+          }
+        }
+      ]
     },
     {
       "mark": {
