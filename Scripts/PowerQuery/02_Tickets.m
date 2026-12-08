@@ -1,28 +1,6 @@
-// ============================================================================
-// Query name: Tickets         (FACT table - one row per ticket, loaded)
-//
-// Cleaning decisions (talk-track for the interview is in Docs/INTERVIEW_NOTES.md)
-//  1. Header row has "Last form update" TWICE. Promoting headers would give an
-//     ambiguous "Last form update_1", so columns are renamed by position.
-//     The 2nd one tracks status changes (Despatch Area 5S row: form updated
-//     9/02 21:29, 2nd column 10/02 00:06 = when Stephanie changed the status
-//     to Work Started), so it becomes "Status Last Updated".
-//  2. Dates are Australian d/mm/yyyy h:mm -> typed with culture "en-AU".
-//  3. Trailing blank row removed.
-//  4. Escaped apostrophes ('' -> ') and double spaces cleaned in free text.
-//  5. "Closing Comment" is 100% empty (nothing has been closed) -> removed.
-//  6. Unique ID prefix -> Ticket Type (ER = Event Report, DEFECT = Abnormality,
-//     blank = Scheduled Inspection checklist submission).
-//  7. Asset "Area ➡ Equipment" split into two columns (key kept for DimAsset).
-//  8. Priority "High - affecting production output" split into Level + Impact;
-//     blanks -> "Not set" (all 8 are ERs raised before ~22 Jan, i.e. before the
-//     field was mandatory).
-//  9. Derived: age, days overdue, due-soon flag, has-update flag, shared
-//     account flag, shift, recurring theme (ThemeRules), safety keyword flag.
-// ============================================================================
 let
-    // ---------- 1. Load ----------
-    AsOf = ReportInfo{0}[As Of Date],   // pAsOfDate, already coerced to a date
+    // 1. Load
+    AsOf = ReportInfo{0}[As Of Date],
     Source = Csv.Document(
         File.Contents(pSourceFile),
         [Delimiter = ",", Columns = 17, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
@@ -48,7 +26,7 @@ let
         {"Column17", "Status Last Updated"}
     }),
 
-    // ---------- 2. Remove blank rows, blank strings -> null ----------
+    // 2. Remove blank rows
     NoBlankRows = Table.SelectRows(Renamed, each Text.Trim([Created]) <> ""),
     DropClosing = Table.RemoveColumns(NoBlankRows, {"Closing Comment"}),
     TextCols = Table.ColumnNames(DropClosing),
@@ -56,7 +34,7 @@ let
         List.Transform(TextCols, (c) => {c, each let t = Text.Trim(_) in if t = "" then null else t, type nullable text})
     ),
 
-    // ---------- 3. Clean free text ----------
+    // 3. Clean text
     CleanText = (t as nullable text) as nullable text =>
         if t = null then null else
         let
@@ -69,7 +47,7 @@ let
         {"Ticket Comments", CleanText, type nullable text}
     }),
 
-    // ---------- 4. Types (Australian dates) ----------
+    // 4. Australian dates
     Typed = Table.TransformColumnTypes(CleanedText, {
         {"Created",             type datetime},
         {"Due Date",            type date},
@@ -77,7 +55,7 @@ let
         {"Status Last Updated", type datetime}
     }, "en-AU"),
 
-    // ---------- 5. Ticket type & number ----------
+    // 5. Ticket type & number
     AddType = Table.AddColumn(Typed, "Ticket Type", each
         let p = Text.BeforeDelimiter([Ticket ID] ?? "", "-") in
         if p = "ER" then "Event Report"
@@ -85,18 +63,16 @@ let
         else "Scheduled Inspection", type text),
     AddNum = Table.AddColumn(AddType, "Ticket No", each
         if [Ticket ID] = null then null else Number.From(Text.AfterDelimiter([Ticket ID], "-")), Int64.Type),
-    // Inspections have no ID -> give them a readable one for tables/drill-through
     AddIndex = Table.AddIndexColumn(AddNum, "Row Key", 1, 1, Int64.Type),
     AddLabel = Table.AddColumn(AddIndex, "Ticket", each
         [Ticket ID] ?? ("INSP-" & Text.PadStart(Text.From([Row Key]), 3, "0")), type text),
 
-    // ---------- 6. Asset split ----------
-    Arrow = " " & Character.FromNumber(10145) & " ",   // " ➡ " (U+27A1)
-    // No arrow -> both columns get the whole Asset
+    // 6. Asset split
+    Arrow = " " & Character.FromNumber(10145) & " ",
     AddArea = Table.AddColumn(AddLabel, "Area", each List.First(Text.Split([Asset], Arrow)), type text),
     AddEquip = Table.AddColumn(AddArea, "Equipment", each List.Last(Text.Split([Asset], Arrow)), type text),
 
-    // ---------- 7. Priority split ----------
+    // 7. Priority split
     AddPriority = Table.AddColumn(AddEquip, "Priority", each
         if [Priority Raw] = null then (if [Ticket Type] = "Event Report" then "Not set" else "n/a")
         else Text.Trim(Text.BeforeDelimiter([Priority Raw], " - ")), type text),
@@ -107,19 +83,18 @@ let
     AddStatusSort = Table.AddColumn(AddPrioSort, "Status Sort", each
         List.PositionOf({"Overdue", "Open", "Work Started"}, [Status]) + 1, Int64.Type),
 
-    // ---------- 8. Dates, ageing, overdue ----------
+    // 8. Dates, ageing, overdue
     AddCreatedDate = Table.AddColumn(AddStatusSort, "Created Date", each DateTime.Date([Created]), type date),
     AddHour  = Table.AddColumn(AddCreatedDate, "Created Hour", each Time.Hour([Created]), Int64.Type),
-    // ASSUMPTION: 12h shifts 06:00-17:59 Day / 18:00-05:59 Night. Confirm with site.
     AddShift = Table.AddColumn(AddHour, "Shift", each
         if [Created Hour] >= 6 and [Created Hour] < 18 then "Day" else "Night", type text),
     AddAge = Table.AddColumn(AddShift, "Age (days)", each
         Duration.Days(AsOf - [Created Date]), Int64.Type),
     AddAgeBand = Table.AddColumn(AddAge, "Age Band", each
-        if [#"Age (days)"] <= 7 then "0-7 days"
-        else if [#"Age (days)"] <= 14 then "8-14 days"
-        else if [#"Age (days)"] <= 28 then "15-28 days"
-        else "29+ days", type text),
+		if [#"Age (days)"] <= 7 then "0-7 days"
+		else if [#"Age (days)"] <= 14 then "8-14 days"
+		else if [#"Age (days)"] <= 28 then "15-28 days"
+		else "29+ days", type text),
     AddAgeBandSort = Table.AddColumn(AddAgeBand, "Age Band Sort", each
         List.PositionOf({"0-7 days", "8-14 days", "15-28 days", "29+ days"}, [Age Band]) + 1, Int64.Type),
     AddDaysOver = Table.AddColumn(AddAgeBandSort, "Days Overdue", each
@@ -130,16 +105,14 @@ let
     AddDaysSinceUpdate = Table.AddColumn(AddDueSoon, "Days Since Update", each
         Duration.Days(AsOf - DateTime.Date([Status Last Updated])), Int64.Type),
 
-    // ---------- 9. Behavioural / quality flags ----------
+    // 9. Quality flags
     AddHasUpdate = Table.AddColumn(AddDaysSinceUpdate, "Has Update Comment", each [Ticket Comments] <> null, type logical),
     SharedAccounts = {"Line", "GenericUser"},
     AddShared = Table.AddColumn(AddHasUpdate, "Raised On Shared Account", each
         List.Contains(SharedAccounts, [Created By]), type logical),
 
-    // ---------- 10. Recurring theme + safety keyword ----------
-    // Summary + comments, lower case, hyphens -> spaces, with a leading space so
-    // " e stop" matches "E-stop" / "e stop" at the start of the text too.
-    Separators = " -" & Character.FromNumber(8209),   // space, hyphen, non-breaking hyphen
+    // 10. Recurring theme
+    Separators = " -" & Character.FromNumber(8209),
     AddSearch = Table.AddColumn(AddShared, "Search Text", each
         let
             t     = Text.Lower(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")),
@@ -154,7 +127,7 @@ let
     SafetyWords = {"injur", "health", "hazard", "estop", " e stop", "guard"},
     AddSafety = Table.AddColumn(AddTheme, "People Safety Flag", each HasAny([Search Text], SafetyWords), type logical),
 
-    // ---------- 11. Tidy ----------
+    // 11. Tidy
     Removed = Table.RemoveColumns(AddSafety, {"Priority Raw", "Form Updated By", "Search Text"}),
     Reordered = Table.ReorderColumns(Removed, {
         "Row Key", "Ticket", "Ticket ID", "Ticket No", "Ticket Type", "Form", "Folder",
