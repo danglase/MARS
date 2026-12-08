@@ -22,15 +22,20 @@ THEMES = [
     ("Air lines", "air hose|airline|air line|pneumatic"),
     ("Product quality", "kibble|moisture|dye|density|foreign|rubber seal|wedgy|out of tolerance|over dispensing"),
 ]
-SAFETY = ["injur", "health", "hazard", "estop", "e-stop", "e\u2011stop", " e stop", "guard"]
+THEMES = [(name, kws.split("|")) for name, kws in THEMES]
+SAFETY = ["injur", "health", "hazard", "estop", " e stop", "guard"]
+SHARED_ACCOUNTS = ["Line", "GenericUser"]
+PRIORITY_ORDER = ["High", "Medium", "Low", "Not set", "n/a"]
+AGE_BANDS = ([-1, 7, 14, 28, 10_000], ["0-7 days", "8-14 days", "15-28 days", "29+ days"])
 
 
-def theme(text: str) -> str:
-    t = text.lower()
-    for name, kws in THEMES:
-        if any(k in t for k in kws.split("|")):
-            return name
-    return "Other / one-off"
+def week_start(d: pd.Series) -> pd.Series:
+    return d - pd.to_timedelta(d.dt.weekday, unit="D")
+
+
+def theme(t: str) -> str:
+    """t is the lower-cased search text."""
+    return next((name for name, kws in THEMES if any(k in t for k in kws)), "Other / one-off")
 
 
 def load(path: Path) -> pd.DataFrame:
@@ -56,10 +61,14 @@ def load(path: Path) -> pd.DataFrame:
     df["Age (days)"] = (AS_OF - df["Created Date"]).dt.days
     df["Days Overdue"] = (AS_OF - df["Due Date"]).dt.days.where(df["Due Date"] < AS_OF)
     df["Has Update Comment"] = df["Ticket Comments"].notna()
-    txt = (df["Summary"].fillna("") + " " + df["Ticket Comments"].fillna(""))
+    # Same search text as Power Query: lower case, hyphens -> spaces, leading space
+    txt = " " + (df["Summary"].fillna("") + " " + df["Ticket Comments"].fillna("")).str.lower() \
+        .str.replace("[-\u2011]", " ", regex=True).str.split().str.join(" ")
     df["Theme"] = txt.map(theme).where(df["Ticket Type"] != "Scheduled Inspection", "n/a (inspection)")
-    df["People Safety Flag"] = txt.str.lower().apply(lambda t: any(k in t for k in SAFETY))
-    df["Week Start"] = df["Created Date"] - pd.to_timedelta(df["Created Date"].dt.weekday, unit="D")
+    df["People Safety Flag"] = txt.apply(lambda t: any(k in t for k in SAFETY))
+    df["Raised On Shared Account"] = df["Created By"].isin(SHARED_ACCOUNTS)
+    df["Age Band"] = pd.cut(df["Age (days)"], AGE_BANDS[0], labels=AGE_BANDS[1])
+    df["Week Start"] = week_start(df["Created Date"])
     return df
 
 
@@ -86,8 +95,7 @@ def main() -> None:
     prior4 = er['Week Start'].between(wk0 - pd.Timedelta(days=28), wk0 - pd.Timedelta(days=7)).sum() / 4
     print(f"New ERs prior 4-wk avg    {prior4:.1f}")
     print(f"Avg age of issues (days)  {issues['Age (days)'].mean():.1f}")
-    bands = pd.cut(issues["Age (days)"], [-1, 7, 14, 28, 10_000], labels=["0-7", "8-14", "15-28", "29+"])
-    print(f"Issue age bands           {bands.value_counts().sort_index().to_dict()}")
+    print(f"Issue age bands           {issues['Age Band'].value_counts().sort_index().to_dict()}")
     print(f"Safety-flagged issues     {issues['People Safety Flag'].sum()}  {issues.loc[issues['People Safety Flag'],'Ticket ID'].tolist()}")
 
     print("\n== ERs by week created x priority ==")
@@ -102,7 +110,7 @@ def main() -> None:
     print("\n== Data health ==")
     print(f"ERs with priority not set {(er['Priority']=='Not set').sum()}")
     print(f"Abnormalities w/o due date {issues[(issues['Ticket Type']=='Abnormality') & issues['Due Date'].isna()].shape[0]} of {(issues['Ticket Type']=='Abnormality').sum()}")
-    shared = df["Created By"].isin(["Line", "GenericUser"])
+    shared = df["Raised On Shared Account"]
     print(f"Raised on shared account  {shared.sum()} of {len(df)} ({shared.mean():.0%})")
     print(f"Closed tickets in extract {0 if 'Closed' not in df['Status'].values else (df['Status']=='Closed').sum()}")
 

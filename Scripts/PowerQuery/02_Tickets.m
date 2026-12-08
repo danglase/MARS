@@ -22,8 +22,7 @@
 // ============================================================================
 let
     // ---------- 1. Load ----------
-    // Works whether pAsOfDate was set up as Date, Date/Time or Text (d/mm/yyyy).
-    AsOf = Date.From(pAsOfDate, "en-AU"),
+    AsOf = ReportInfo{0}[As Of Date],   // pAsOfDate, already coerced to a date
     Source = Csv.Document(
         File.Contents(pSourceFile),
         [Delimiter = ",", Columns = 17, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
@@ -51,8 +50,9 @@ let
 
     // ---------- 2. Remove blank rows, blank strings -> null ----------
     NoBlankRows = Table.SelectRows(Renamed, each Text.Trim([Created]) <> ""),
-    TextCols = Table.ColumnNames(NoBlankRows),
-    Trimmed = Table.TransformColumns(NoBlankRows,
+    DropClosing = Table.RemoveColumns(NoBlankRows, {"Closing Comment"}),
+    TextCols = Table.ColumnNames(DropClosing),
+    Trimmed = Table.TransformColumns(DropClosing,
         List.Transform(TextCols, (c) => {c, each let t = Text.Trim(_) in if t = "" then null else t, type nullable text})
     ),
 
@@ -68,10 +68,9 @@ let
         {"Summary",         CleanText, type nullable text},
         {"Ticket Comments", CleanText, type nullable text}
     }),
-    DropClosing = Table.RemoveColumns(CleanedText, {"Closing Comment"}),
 
     // ---------- 4. Types (Australian dates) ----------
-    Typed = Table.TransformColumnTypes(DropClosing, {
+    Typed = Table.TransformColumnTypes(CleanedText, {
         {"Created",             type datetime},
         {"Due Date",            type date},
         {"Form Last Updated",   type datetime},
@@ -93,10 +92,9 @@ let
 
     // ---------- 6. Asset split ----------
     Arrow = " " & Character.FromNumber(10145) & " ",   // " ➡ " (U+27A1)
-    AddArea = Table.AddColumn(AddLabel, "Area", each
-        if Text.Contains([Asset], Arrow) then Text.BeforeDelimiter([Asset], Arrow) else [Asset], type text),
-    AddEquip = Table.AddColumn(AddArea, "Equipment", each
-        if Text.Contains([Asset], Arrow) then Text.AfterDelimiter([Asset], Arrow) else [Asset], type text),
+    // No arrow -> both columns get the whole Asset
+    AddArea = Table.AddColumn(AddLabel, "Area", each List.First(Text.Split([Asset], Arrow)), type text),
+    AddEquip = Table.AddColumn(AddArea, "Equipment", each List.Last(Text.Split([Asset], Arrow)), type text),
 
     // ---------- 7. Priority split ----------
     AddPriority = Table.AddColumn(AddEquip, "Priority", each
@@ -139,22 +137,25 @@ let
         List.Contains(SharedAccounts, [Created By]), type logical),
 
     // ---------- 10. Recurring theme + safety keyword ----------
-    ThemeFor = (txt as nullable text) as text =>
+    // Summary + comments, lower case, hyphens -> spaces, with a leading space so
+    // " e stop" matches "E-stop" / "e stop" at the start of the text too.
+    Separators = " -" & Character.FromNumber(8209),   // space, hyphen, non-breaking hyphen
+    AddSearch = Table.AddColumn(AddShared, "Search Text", each
         let
-            t    = Text.Lower(txt ?? ""),
-            hits = Table.SelectRows(ThemeRules, (r) => List.AnyTrue(List.Transform(r[KeywordList], (k) => Text.Contains(t, k))))
+            t     = Text.Lower(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")),
+            words = List.Select(Text.SplitAny(t, Separators), each _ <> "")
         in
-            if Table.IsEmpty(hits) then "Other / one-off" else hits{0}[Theme],
-    AddTheme = Table.AddColumn(AddShared, "Theme", each
+            " " & Text.Combine(words, " "), type text),
+    Rules = List.Buffer(Table.ToRecords(ThemeRules)),
+    HasAny = (t as text, words as list) as logical => List.MatchesAny(words, (k) => Text.Contains(t, k)),
+    AddTheme = Table.AddColumn(AddSearch, "Theme", each
         if [Ticket Type] = "Scheduled Inspection" then "n/a (inspection)"
-        else ThemeFor(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")), type text),
-    SafetyWords = {"injur", "health", "hazard", "estop", "e-stop", "e" & Character.FromNumber(8209) & "stop", " e stop", "guard"},
-    AddSafety = Table.AddColumn(AddTheme, "People Safety Flag", each
-        let t = Text.Lower(Text.Combine(List.RemoveNulls({[Summary], [Ticket Comments]}), " ")) in
-        List.AnyTrue(List.Transform(SafetyWords, (k) => Text.Contains(t, k))), type logical),
+        else (List.First(List.Select(Rules, (r) => HasAny([Search Text], r[KeywordList])), [Theme = "Other / one-off"]))[Theme], type text),
+    SafetyWords = {"injur", "health", "hazard", "estop", " e stop", "guard"},
+    AddSafety = Table.AddColumn(AddTheme, "People Safety Flag", each HasAny([Search Text], SafetyWords), type logical),
 
     // ---------- 11. Tidy ----------
-    Removed = Table.RemoveColumns(AddSafety, {"Priority Raw", "Form Updated By"}),
+    Removed = Table.RemoveColumns(AddSafety, {"Priority Raw", "Form Updated By", "Search Text"}),
     Reordered = Table.ReorderColumns(Removed, {
         "Row Key", "Ticket", "Ticket ID", "Ticket No", "Ticket Type", "Form", "Folder",
         "Status", "Status Sort", "Priority", "Priority Sort", "Priority Impact",

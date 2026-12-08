@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from expected_values import AS_OF, ROOT, load  # noqa: E402
+from expected_values import AS_OF, PRIORITY_ORDER, ROOT, load, week_start  # noqa: E402
 
 # Copy of DeptMap in Scripts/PowerQuery/03_Dimensions.m (DimAsset): change both.
 DEPT = {
@@ -23,10 +23,6 @@ DEPT = {
 }
 AREA_TO_DEPT = {a: d for d, areas in DEPT.items() for a in areas}
 OUT = ROOT / "Data" / "Deneb-Samples"
-
-
-def week(s: pd.Series) -> pd.Series:
-    return s - pd.to_timedelta(s.dt.weekday, unit="D")
 
 
 def dump(name: str, df: pd.DataFrame) -> None:
@@ -41,11 +37,10 @@ def main() -> None:
     df["Department"] = df["Area"].map(AREA_TO_DEPT).fillna("Unmapped")
     er = df[df["Ticket Type"] == "Event Report"]
     issues = df[df["Ticket Type"] != "Scheduled Inspection"]
-    sort = {"High": 1, "Medium": 2, "Low": 3, "Not set": 4}
 
     d = er.groupby(["Created Date", "Priority"]).size().rename("Event Reports").reset_index()
     d = d.rename(columns={"Created Date": "Date"})
-    d["Priority Sort"] = d["Priority"].map(sort)
+    d["Priority Sort"] = d["Priority"].map(PRIORITY_ORDER.index) + 1
     dump("raised-by-day", d)
 
     a = er.groupby("Area").agg(**{"Event Reports": ("Status", "size"),
@@ -56,13 +51,12 @@ def main() -> None:
     t = issues.groupby("Theme").size().rename("Issues").reset_index()
     dump("themes", t)
 
-    bands = pd.cut(issues["Age (days)"], [-1, 7, 14, 28, 10_000], labels=["0-7 days", "8-14 days", "15-28 days", "29+ days"])
-    g = issues.groupby(bands, observed=True).size().rename("Issues").reset_index().rename(columns={"Age (days)": "Age Band"})
+    g = issues.groupby("Age Band", observed=True).size().rename("Issues").reset_index()
     g["Age Band Sort"] = range(1, len(g) + 1)
     dump("ageing", g)
 
     raised = er.groupby("Week Start").size().rename("Event Reports")
-    due = er.groupby(week(er["Due Date"].dropna())).size().rename("ERs Due")
+    due = er.groupby(week_start(er["Due Date"].dropna())).size().rename("ERs Due")
     r = pd.concat([raised, due], axis=1).reset_index().rename(columns={"index": "Week Start"})
     r["As Of Date"] = AS_OF
     dump("raised-vs-due", r.sort_values("Week Start"))
@@ -70,8 +64,7 @@ def main() -> None:
     h = issues.groupby(["Theme", "Department"]).size().rename("Issues").reset_index()
     dump("theme-heatmap", h)
 
-    c = df.groupby("Created By").size().rename("Tickets").reset_index()
-    c["Raised On Shared Account"] = c["Created By"].isin(["Line", "GenericUser"])
+    c = df.groupby(["Created By", "Raised On Shared Account"]).size().rename("Tickets").reset_index()
     dump("created-by", c)
 
 

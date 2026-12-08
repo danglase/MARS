@@ -92,13 +92,9 @@ CALCULATE ( [Issues], Tickets[People Safety Flag] = TRUE () )
 // A theme is "recurring" when 2+ issues share it (Other / one-off excluded)
 [Recurring Theme Issues] =
 SUMX (
-    FILTER (
-        VALUES ( Tickets[Theme] ),
-        Tickets[Theme] <> "Other / one-off"
-            && Tickets[Theme] <> "n/a (inspection)"
-            && [Issues] >= 2
-    ),
-    [Issues]
+    EXCEPT ( VALUES ( Tickets[Theme] ), { "Other / one-off" } ),
+    VAR n = [Issues]
+    RETURN IF ( n >= 2, n )
 )
 
 [Areas Affected] =
@@ -158,10 +154,6 @@ IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "Yes", "! None" )
 IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "#5A5A7A", "#FF3C14" )
 
 [Status Label] =
-SWITCH (
-    SELECTEDVALUE ( Tickets[Status] ),
-    "Overdue", "● Overdue",
-    "Work Started", "✓ Work started",
-    "Open", "Open",
-    SELECTEDVALUE ( Tickets[Status] )
-)
+VAR s = SELECTEDVALUE ( Tickets[Status] )
+RETURN
+    SWITCH ( s, "Overdue", "● Overdue", "Work Started", "✓ Work started", s )

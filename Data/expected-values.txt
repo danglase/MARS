@@ -12,7 +12,7 @@ New ERs this week (Mon 12 Feb)  6
 New ERs last week         14
 New ERs prior 4-wk avg    10.0
 Avg age of issues (days)  14.0
-Issue age bands           {'0-7': 18, '8-14': 31, '15-28': 16, '29+': 8}
+Issue age bands           {'0-7 days': 18, '8-14 days': 31, '15-28 days': 16, '29+ days': 8}
 Safety-flagged issues     5  ['DEFECT-75', 'ER-65', 'DEFECT-76', 'ER-61', 'ER-13']
 
 == ERs by week created x priority ==

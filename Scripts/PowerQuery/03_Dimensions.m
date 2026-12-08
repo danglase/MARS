@@ -25,7 +25,8 @@ in
 // Spans first ticket created -> last due date, whole months, Monday weeks.
 // ============================================================================
 let
-    AsOf     = Date.From(pAsOfDate, "en-AU"),   // works whatever type the parameter is
+    AsOf     = ReportInfo{0}[As Of Date],
+    AsOfWeek = Date.StartOfWeek(AsOf, Day.Monday),
     MinDate  = List.Min(Tickets[Created Date]),
     MaxDate  = List.Max(List.RemoveNulls(Tickets[Due Date]) & {AsOf}),
     Start    = Date.StartOfMonth(MinDate),
@@ -34,13 +35,13 @@ let
     T        = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
     AddYear  = Table.AddColumn(T, "Year", each Date.Year([Date]), Int64.Type),
     AddMonth = Table.AddColumn(AddYear, "Month", each Date.ToText([Date], "MMM yyyy", "en-AU"), type text),
-    AddMSort = Table.AddColumn(AddMonth, "Month Sort", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+    AddMSort = Table.AddColumn(AddMonth, "Month Sort", each [Year] * 100 + Date.Month([Date]), Int64.Type),
     AddWeek  = Table.AddColumn(AddMSort, "Week Start", each Date.StartOfWeek([Date], Day.Monday), type date),
     AddWLbl  = Table.AddColumn(AddWeek, "Week", each "Wk " & Date.ToText([Week Start], "dd MMM", "en-AU"), type text),
     AddDow   = Table.AddColumn(AddWLbl, "Weekday", each Date.ToText([Date], "ddd", "en-AU"), type text),
     AddDowN  = Table.AddColumn(AddDow, "Weekday No", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
     AddRelW  = Table.AddColumn(AddDowN, "Weeks From As-Of", each
-        Number.IntegerDivide(Duration.Days([Week Start] - Date.StartOfWeek(AsOf, Day.Monday)), 7), Int64.Type),
+        Number.IntegerDivide(Duration.Days([Week Start] - AsOfWeek), 7), Int64.Type),
     AddCur   = Table.AddColumn(AddRelW, "Is As-Of Week", each [Weeks From As-Of] = 0, type logical)
 in
     AddCur
@@ -48,6 +49,8 @@ in
 
 // ============================================================================
 // Query name: ReportInfo        (loaded, hidden)  -  exposes pAsOfDate to DAX
+// The one place pAsOfDate is turned into a date (works whether the parameter
+// is Date, Date/Time or d/mm/yyyy Text). Tickets and DimDate read it from here.
 // ============================================================================
 let
     Source = #table(type table [#"As Of Date" = date], {{Date.From(pAsOfDate, "en-AU")}})

@@ -20,7 +20,7 @@ const out = path.join(root, "Images", "Backgrounds");
 const layoutFile = path.join(root, "Docs", "LAYOUT.md");
 fs.mkdirSync(out, { recursive: true });
 
-const C = { page: "#F4F4FA", card: "#FFFFFF", hair: "#E4E4F0", blue: "#0000A0" };
+const C = { page: "#F4F4FA", card: "#FFFFFF", hair: "#E4E4F0", blue: "#0000A0" };  // = Scripts/Theme/mars-er-theme.json
 const W = 1280, H = 720, M = 16, G = 12, HEADER = 60;
 const BODY_TOP = 120;              // header 60 + 12 gap + filter row 36 + 12 gap
 const BODY_BOTTOM = H - M;         // 704
@@ -100,12 +100,13 @@ const LOGO_W = 2 * Math.ceil(LOGO_H * logoPng.readUInt32BE(16) / logoPng.readUIn
 const wordmark = () =>
   `<image href="data:image/png;base64,${logoPng.toString("base64")}" x="${LOGO_X}" y="${LOGO_Y}" width="${LOGO_W}" height="${LOGO_H}"/>`;
 
-function pageSvg(cards, { header = true, filterRow = true } = {}) {
+function pageSvg(cards) {
   const rects = cards.map(([, x, y, w, h]) =>
     `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="8" fill="${C.card}" stroke="${C.hair}" stroke-width="1"/>`).join("\n  ");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${C.page}"/>
-  ${header ? `<rect width="${W}" height="${HEADER}" fill="${C.blue}"/>\n  ${wordmark()}` : ""}
+  <rect width="${W}" height="${HEADER}" fill="${C.blue}"/>
+  ${wordmark()}
   ${rects}
 </svg>`;
 }
