@@ -1,0 +1,189 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Top 8 areas by overdue ERs (then total), overdue share in red. Fields: DimAsset[Area], [Event Reports], [Overdue ERs].",
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "calculate": "datum['Overdue ERs'] || 0",
+      "as": "Overdue"
+    },
+    {
+      "calculate": "(datum['Event Reports'] || 0) - datum.Overdue",
+      "as": "Not yet due"
+    },
+    {
+      "calculate": "datum.Overdue * 1000 + (datum['Event Reports'] || 0)",
+      "as": "SortKey"
+    },
+    {
+      "window": [
+        {
+          "op": "row_number",
+          "as": "Rank"
+        }
+      ],
+      "sort": [
+        {
+          "field": "SortKey",
+          "order": "descending"
+        }
+      ]
+    },
+    {
+      "filter": "datum.Rank <= 8"
+    },
+    {
+      "fold": [
+        "Overdue",
+        "Not yet due"
+      ],
+      "as": [
+        "Status",
+        "Count"
+      ]
+    },
+    {
+      "calculate": "datum.Status === 'Overdue' ? 1 : 2",
+      "as": "StatusOrder"
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "Area",
+      "type": "nominal",
+      "sort": {
+        "field": "SortKey",
+        "op": "max",
+        "order": "descending"
+      },
+      "axis": {
+        "grid": false,
+        "labelLimit": 140
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "cornerRadius": 0,
+        "stroke": "#FFFFFF",
+        "strokeWidth": 2,
+        "tooltip": true,
+        "height": {
+          "band": 0.62
+        }
+      },
+      "encoding": {
+        "x": {
+          "field": "Count",
+          "type": "quantitative",
+          "aggregate": "sum",
+          "axis": {
+            "tickCount": 4,
+            "grid": true,
+            "format": "d",
+            "domain": false
+          }
+        },
+        "color": {
+          "field": "Status",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Overdue",
+              "Not yet due"
+            ],
+            "range": [
+              "#FF3C14",
+              "#6262C8"
+            ]
+          }
+        },
+        "order": {
+          "field": "StatusOrder",
+          "type": "quantitative",
+          "aggregate": "min"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 6,
+        "fontWeight": 600
+      },
+      "encoding": {
+        "x": {
+          "field": "Count",
+          "type": "quantitative",
+          "aggregate": "sum"
+        },
+        "text": {
+          "field": "Count",
+          "type": "quantitative",
+          "aggregate": "sum"
+        }
+      }
+    }
+  ],
+  "config": {
+    "autosize": {
+      "type": "fit",
+      "contains": "padding"
+    },
+    "background": "transparent",
+    "padding": {
+      "top": 6,
+      "right": 8,
+      "bottom": 4,
+      "left": 4
+    },
+    "font": "Segoe UI",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "title": null,
+      "labelColor": "#5A5A7A",
+      "labelFontSize": 11,
+      "labelPadding": 6,
+      "domainColor": "#E4E4F0",
+      "gridColor": "#E4E4F0",
+      "gridWidth": 1,
+      "ticks": false
+    },
+    "axisY": {
+      "domain": false
+    },
+    "legend": {
+      "title": null,
+      "orient": "top",
+      "direction": "horizontal",
+      "labelColor": "#1A1A40",
+      "labelFontSize": 11,
+      "symbolType": "square",
+      "symbolSize": 110,
+      "symbolStrokeWidth": 0,
+      "columnPadding": 14,
+      "offset": 6
+    },
+    "bar": {
+      "cornerRadiusEnd": 4
+    },
+    "line": {
+      "strokeWidth": 2,
+      "strokeCap": "round",
+      "strokeJoin": "round"
+    },
+    "text": {
+      "color": "#1A1A40",
+      "fontSize": 11
+    }
+  }
+}

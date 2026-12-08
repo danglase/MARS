@@ -1,0 +1,191 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "ERs raised vs ERs falling due per week, one shared axis (no dual axis). Fields: DimDate[Week Start], [Event Reports], [ERs Due], [As Of Date]. Raised stops at the as-of week (future weeks can't have raised tickets).",
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "calculate": "time(datum['Week Start']) <= time(datum['As Of Date']) ? (datum['Event Reports'] || 0) : null",
+      "as": "Raised"
+    },
+    {
+      "calculate": "datum['ERs Due'] || 0",
+      "as": "Falling due"
+    },
+    {
+      "fold": [
+        "Raised",
+        "Falling due"
+      ],
+      "as": [
+        "Series",
+        "ERs"
+      ]
+    },
+    {
+      "filter": "datum.ERs !== null"
+    }
+  ],
+  "encoding": {
+    "x": {
+      "field": "Week Start",
+      "type": "temporal",
+      "timeUnit": "yearmonthdate",
+      "axis": {
+        "format": "%d %b",
+        "grid": false,
+        "domain": true,
+        "tickCount": "week"
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "rule",
+        "color": "#8A8AA8",
+        "strokeWidth": 1
+      },
+      "encoding": {
+        "x": {
+          "field": "As Of Date",
+          "type": "temporal",
+          "aggregate": "max"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 4,
+        "y": 4,
+        "baseline": "top",
+        "color": "#5A5A7A",
+        "fontSize": 10
+      },
+      "encoding": {
+        "x": {
+          "field": "As Of Date",
+          "type": "temporal",
+          "aggregate": "max"
+        },
+        "text": {
+          "value": "As at"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "line",
+        "interpolate": "linear"
+      },
+      "encoding": {
+        "y": {
+          "field": "ERs",
+          "type": "quantitative",
+          "axis": {
+            "tickCount": 4,
+            "grid": true,
+            "format": "d"
+          }
+        },
+        "color": {
+          "field": "Series",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Raised",
+              "Falling due"
+            ],
+            "range": [
+              "#4646D2",
+              "#E06C00"
+            ]
+          },
+          "legend": {
+            "orient": "top"
+          }
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 64,
+        "stroke": "#FFFFFF",
+        "strokeWidth": 2,
+        "opacity": 1,
+        "tooltip": true
+      },
+      "encoding": {
+        "y": {
+          "field": "ERs",
+          "type": "quantitative"
+        },
+        "color": {
+          "field": "Series",
+          "type": "nominal"
+        }
+      }
+    }
+  ],
+  "config": {
+    "autosize": {
+      "type": "fit",
+      "contains": "padding"
+    },
+    "background": "transparent",
+    "padding": {
+      "top": 6,
+      "right": 8,
+      "bottom": 4,
+      "left": 4
+    },
+    "font": "Segoe UI",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "title": null,
+      "labelColor": "#5A5A7A",
+      "labelFontSize": 11,
+      "labelPadding": 6,
+      "domainColor": "#E4E4F0",
+      "gridColor": "#E4E4F0",
+      "gridWidth": 1,
+      "ticks": false
+    },
+    "axisY": {
+      "domain": false
+    },
+    "legend": {
+      "title": null,
+      "orient": "top",
+      "direction": "horizontal",
+      "labelColor": "#1A1A40",
+      "labelFontSize": 11,
+      "symbolType": "square",
+      "symbolSize": 110,
+      "symbolStrokeWidth": 0,
+      "columnPadding": 14,
+      "offset": 6
+    },
+    "bar": {
+      "cornerRadiusEnd": 4
+    },
+    "line": {
+      "strokeWidth": 2,
+      "strokeCap": "round",
+      "strokeJoin": "round"
+    },
+    "text": {
+      "color": "#1A1A40",
+      "fontSize": 11
+    }
+  }
+}

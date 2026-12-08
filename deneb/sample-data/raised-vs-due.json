@@ -1,0 +1,62 @@
+[
+ {
+  "Week Start": "2024-01-15T00:00:00.000",
+  "Event Reports": 8.0,
+  "ERs Due": 1,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-01-22T00:00:00.000",
+  "Event Reports": 2.0,
+  "ERs Due": 2,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-01-29T00:00:00.000",
+  "Event Reports": 16.0,
+  "ERs Due": 6,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-02-05T00:00:00.000",
+  "Event Reports": 14.0,
+  "ERs Due": 5,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-02-12T00:00:00.000",
+  "Event Reports": 6.0,
+  "ERs Due": 15,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-02-19T00:00:00.000",
+  "Event Reports": null,
+  "ERs Due": 10,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-02-26T00:00:00.000",
+  "Event Reports": null,
+  "ERs Due": 4,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-03-11T00:00:00.000",
+  "Event Reports": null,
+  "ERs Due": 1,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-03-25T00:00:00.000",
+  "Event Reports": null,
+  "ERs Due": 1,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ },
+ {
+  "Week Start": "2024-04-01T00:00:00.000",
+  "Event Reports": null,
+  "ERs Due": 1,
+  "As Of Date": "2024-02-14T00:00:00.000"
+ }
+]

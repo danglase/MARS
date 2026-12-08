@@ -1,0 +1,84 @@
+== KPI cards ==
+Rows (tickets)            153
+Ticket types              {'Scheduled Inspection': 80, 'Event Report': 46, 'Abnormality': 27}
+Event Reports             46
+Overdue ERs               17  (37%)
+Avg / max days overdue    10.9 / 25
+Overdue - no update       5
+Overdue - has update      12
+Due next 7 days (issues)  17
+High priority ERs         7
+New ERs this week (Mon 12 Feb)  6
+New ERs last week         14
+New ERs prior 4-wk avg    10.0
+Avg age of issues (days)  14.0
+Issue age bands           {'0-7': 18, '8-14': 31, '15-28': 16, '28+': 8}
+Safety-flagged issues     4  ['DEFECT-75', 'DEFECT-76', 'ER-61', 'ER-13']
+
+== ERs by week created x priority ==
+Priority    High  Low  Medium  Not set
+Week Start                            
+05 Feb         1    4       9        0
+12 Feb         1    1       4        0
+15 Jan         1    0       0        7
+22 Jan         0    0       1        1
+29 Jan         4    5       7        0
+
+== ERs by area x status ==
+Status                             Open  Overdue  Work Started  All
+Area                                                               
+All                                  16       17            13   46
+Extrusion                             1        2             3    6
+SBL Pack 1                            1        3             2    6
+SBL Pack 3                            3        2             0    5
+LBL Pack 6                            2        1             1    4
+SBL Pack 2                            2        1             1    4
+Line 7 Process                        1        2             1    4
+DMH                                   1        2             0    3
+Dry Process - Line A                  0        1             2    3
+Dry Process - Line B                  2        1             0    3
+Line 7 Pack                           1        1             1    3
+Despatch                              1        0             1    2
+IMS                                   1        1             0    2
+SBL Pack 1 and Pack 2 Palletisers     0        0             1    1
+
+== Issues by theme ==
+Ticket Type         Abnormality  Event Report  All
+Theme                                             
+All                          27            46   73
+Other / one-off              23            15   38
+Product quality               0             7    7
+Material supply               1             5    6
+Vision / date code            1             3    4
+Air lines                     1             3    4
+Film & splice                 1             3    4
+Pilz safety PLC               0             4    4
+AGV & despatch                0             2    2
+Master data                   0             2    2
+WRS drain                     0             2    2
+
+== Overdue action list ==
+Ticket ID                 Area Priority  Days Overdue  Has Update Comment Status Updated By
+    ER-13       Line 7 Process  Not set          25.0                True             Chris
+     ER-2           LBL Pack 6  Not set          19.0               False             Jared
+    ER-30       Line 7 Process  Not set          17.0                True              Leon
+    ER-34           SBL Pack 3  Not set          16.0                True            Graham
+    ER-11           SBL Pack 2  Not set          14.0                True             Chris
+     ER-6                  DMH  Not set          14.0                True             Jason
+    ER-16           SBL Pack 1  Not set          14.0                True             Chris
+    ER-49           SBL Pack 1      Low          13.0                True             Chris
+    ER-61                  DMH     High          11.0               False           Cameron
+    ER-66 Dry Process - Line B   Medium           9.0                True              Dane
+    ER-86 Dry Process - Line A   Medium           8.0                True       GenericUser
+    ER-75           SBL Pack 3     High           8.0                True       GenericUser
+    ER-77            Extrusion     High           7.0               False               Tim
+    ER-17           SBL Pack 1  Not set           6.0               False         Stephanie
+   ER-105          Line 7 Pack   Medium           2.0               False               Tim
+    ER-76                  IMS   Medium           2.0                True              Leon
+    ER-54            Extrusion   Medium           1.0                True             Jason
+
+== Data health ==
+ERs with priority not set 8
+Abnormalities w/o due date 25 of 27
+Raised on shared account  77 of 153 (50%)
+Closed tickets in extract 0

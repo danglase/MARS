@@ -1,0 +1,118 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Recurring themes (2+ issues sharing a root cause). Fields: Tickets[Theme], [Issues].",
+  "data": {
+    "name": "dataset"
+  },
+  "width": "container",
+  "height": "container",
+  "transform": [
+    {
+      "filter": "datum.Theme !== 'Other / one-off' && datum.Theme !== 'n/a (inspection)' && datum.Issues >= 2"
+    }
+  ],
+  "encoding": {
+    "y": {
+      "field": "Theme",
+      "type": "nominal",
+      "sort": {
+        "field": "Issues",
+        "op": "sum",
+        "order": "descending"
+      },
+      "axis": {
+        "grid": false,
+        "labelLimit": 160
+      }
+    },
+    "x": {
+      "field": "Issues",
+      "type": "quantitative",
+      "axis": {
+        "tickCount": 4,
+        "grid": true,
+        "format": "d",
+        "domain": false
+      }
+    }
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "color": "#0000A0",
+        "tooltip": true,
+        "height": {
+          "band": 0.62
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 6,
+        "fontWeight": 600
+      },
+      "encoding": {
+        "text": {
+          "field": "Issues"
+        }
+      }
+    }
+  ],
+  "config": {
+    "autosize": {
+      "type": "fit",
+      "contains": "padding"
+    },
+    "background": "transparent",
+    "padding": {
+      "top": 6,
+      "right": 8,
+      "bottom": 4,
+      "left": 4
+    },
+    "font": "Segoe UI",
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "title": null,
+      "labelColor": "#5A5A7A",
+      "labelFontSize": 11,
+      "labelPadding": 6,
+      "domainColor": "#E4E4F0",
+      "gridColor": "#E4E4F0",
+      "gridWidth": 1,
+      "ticks": false
+    },
+    "axisY": {
+      "domain": false
+    },
+    "legend": {
+      "title": null,
+      "orient": "top",
+      "direction": "horizontal",
+      "labelColor": "#1A1A40",
+      "labelFontSize": 11,
+      "symbolType": "square",
+      "symbolSize": 110,
+      "symbolStrokeWidth": 0,
+      "columnPadding": 14,
+      "offset": 6
+    },
+    "bar": {
+      "cornerRadiusEnd": 4
+    },
+    "line": {
+      "strokeWidth": 2,
+      "strokeCap": "round",
+      "strokeJoin": "round"
+    },
+    "text": {
+      "color": "#1A1A40",
+      "fontSize": 11
+    }
+  }
+}

@@ -1,0 +1,67 @@
+[
+ {
+  "Area": "DMH",
+  "Event Reports": 3,
+  "Overdue ERs": 2
+ },
+ {
+  "Area": "Despatch",
+  "Event Reports": 2,
+  "Overdue ERs": null
+ },
+ {
+  "Area": "Dry Process - Line A",
+  "Event Reports": 3,
+  "Overdue ERs": 1
+ },
+ {
+  "Area": "Dry Process - Line B",
+  "Event Reports": 3,
+  "Overdue ERs": 1
+ },
+ {
+  "Area": "Extrusion",
+  "Event Reports": 6,
+  "Overdue ERs": 2
+ },
+ {
+  "Area": "IMS",
+  "Event Reports": 2,
+  "Overdue ERs": 1
+ },
+ {
+  "Area": "LBL Pack 6",
+  "Event Reports": 4,
+  "Overdue ERs": 1
+ },
+ {
+  "Area": "Line 7 Pack",
+  "Event Reports": 3,
+  "Overdue ERs": 1
+ },
+ {
+  "Area": "Line 7 Process",
+  "Event Reports": 4,
+  "Overdue ERs": 2
+ },
+ {
+  "Area": "SBL Pack 1",
+  "Event Reports": 6,
+  "Overdue ERs": 3
+ },
+ {
+  "Area": "SBL Pack 1 and Pack 2 Palletisers",
+  "Event Reports": 1,
+  "Overdue ERs": null
+ },
+ {
+  "Area": "SBL Pack 2",
+  "Event Reports": 4,
+  "Overdue ERs": 1
+ },
+ {
+  "Area": "SBL Pack 3",
+  "Event Reports": 5,
+  "Overdue ERs": 2
+ }
+]

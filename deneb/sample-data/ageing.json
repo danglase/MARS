@@ -1,0 +1,22 @@
+[
+ {
+  "Age Band": "0-7 days",
+  "Issues": 18,
+  "Age Band Sort": 1
+ },
+ {
+  "Age Band": "8-14 days",
+  "Issues": 31,
+  "Age Band Sort": 2
+ },
+ {
+  "Age Band": "15-28 days",
+  "Issues": 16,
+  "Age Band Sort": 3
+ },
+ {
+  "Age Band": "28+ days",
+  "Issues": 8,
+  "Age Band Sort": 4
+ }
+]

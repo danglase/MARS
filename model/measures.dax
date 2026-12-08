@@ -1,0 +1,163 @@
+// ============================================================================
+// MEASURES  -  create a blank table "_Measures" (Enter Data, delete the column)
+// and add these to it, grouped into display folders as labelled.
+//
+// Model:  DimDate[Date]  1 --* Tickets[Created Date]   (active)
+//         DimDate[Date]  1 --* Tickets[Due Date]       (INACTIVE, used via USERELATIONSHIP)
+//         DimAsset[Asset] 1 --* Tickets[Asset]          (single direction)
+//         ReportInfo     - disconnected, 1 row
+//
+// Scope convention: "Issues" = Event Reports + Abnormalities.
+// Scheduled Inspections are checklist submissions, not problems, so they are
+// excluded from issue KPIs and only shown on the Data Health page.
+// ============================================================================
+
+
+// ---------------------------------------------------------------- Base
+[As Of Date] = MAX ( ReportInfo[As Of Date] )
+
+[Tickets] = COUNTROWS ( Tickets )
+
+[Event Reports] =
+CALCULATE ( [Tickets], Tickets[Ticket Type] = "Event Report" )
+
+[Abnormalities] =
+CALCULATE ( [Tickets], Tickets[Ticket Type] = "Abnormality" )
+
+[Issues] =
+CALCULATE ( [Tickets], Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
+
+[Inspections Logged] =
+CALCULATE ( [Tickets], Tickets[Ticket Type] = "Scheduled Inspection" )
+
+
+// ---------------------------------------------------------------- Overdue (folder: Overdue)
+[Overdue ERs] =
+CALCULATE ( [Event Reports], Tickets[Status] = "Overdue" )
+
+[% ERs Overdue] =
+DIVIDE ( [Overdue ERs], [Event Reports] )
+
+[Avg Days Overdue] =
+CALCULATE ( AVERAGE ( Tickets[Days Overdue] ), Tickets[Status] = "Overdue" )
+
+[Max Days Overdue] =
+CALCULATE ( MAX ( Tickets[Days Overdue] ), Tickets[Status] = "Overdue" )
+
+// Overdue AND nobody has written anything on the ticket -> escalate these first
+[Overdue - No Update] =
+CALCULATE ( [Overdue ERs], Tickets[Has Update Comment] = FALSE () )
+
+// Overdue but has an update -> likely a "close it out / reset the due date" admin job
+[Overdue - Has Update] =
+CALCULATE ( [Overdue ERs], Tickets[Has Update Comment] = TRUE () )
+
+[Due Next 7 Days] =
+CALCULATE ( [Issues], Tickets[Due Next 7 Days] = TRUE () )
+
+[High Priority Open] =
+CALCULATE ( [Event Reports], Tickets[Priority] = "High" )
+
+
+// ---------------------------------------------------------------- Flow (folder: Weekly flow)
+// New ERs raised in the as-of week (Mon -> as-of date) vs previous full week
+[New ERs This Week] =
+CALCULATE ( [Event Reports], DimDate[Weeks From As-Of] = 0 )
+
+[New ERs Last Week] =
+CALCULATE ( [Event Reports], DimDate[Weeks From As-Of] = -1 )
+
+[New ERs Prior 4 Wk Avg] =
+DIVIDE ( CALCULATE ( [Event Reports], DimDate[Weeks From As-Of] IN { -1, -2, -3, -4 } ), 4 )
+
+// ERs whose DUE DATE falls in the period on the axis (uses the inactive relationship)
+[ERs Due] =
+CALCULATE ( [Event Reports], USERELATIONSHIP ( DimDate[Date], Tickets[Due Date] ) )
+
+[Avg Age (days)] =
+CALCULATE ( AVERAGE ( Tickets[Age (days)] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
+
+[Abnormalities Without Due Date] =
+CALCULATE ( [Abnormalities], ISBLANK ( Tickets[Due Date] ) )
+
+
+// ---------------------------------------------------------------- Themes (folder: Improvement)
+[Safety-Flagged Issues] =
+CALCULATE ( [Issues], Tickets[People Safety Flag] = TRUE () )
+
+// A theme is "recurring" when 2+ issues share it (Other / one-off excluded)
+[Recurring Theme Issues] =
+SUMX (
+    FILTER (
+        VALUES ( Tickets[Theme] ),
+        Tickets[Theme] <> "Other / one-off"
+            && Tickets[Theme] <> "n/a (inspection)"
+            && [Issues] >= 2
+    ),
+    [Issues]
+)
+
+[Areas Affected] =
+CALCULATE ( DISTINCTCOUNT ( Tickets[Area] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
+
+
+// ---------------------------------------------------------------- Data health (folder: Data health)
+[ERs Priority Not Set] =
+CALCULATE ( [Event Reports], Tickets[Priority] = "Not set" )
+
+[% Raised On Shared Account] =
+DIVIDE ( CALCULATE ( [Tickets], Tickets[Raised On Shared Account] = TRUE () ), [Tickets] )
+
+[Days Since Last Update (avg)] =
+CALCULATE ( AVERAGE ( Tickets[Days Since Update] ), Tickets[Ticket Type] IN { "Event Report", "Abnormality" } )
+
+
+// ---------------------------------------------------------------- UX helpers (folder: Formatting)
+// Card subtitle:  "Data as at 14 Feb 2024"
+[Subtitle As Of] =
+"Data as at " & FORMAT ( [As Of Date], "d mmm yyyy" )
+
+[KPI Overdue Subtitle] =
+FORMAT ( [% ERs Overdue], "0%" ) & " of ERs  |  avg " & FORMAT ( [Avg Days Overdue], "0" ) & " days late"
+
+[KPI New Subtitle] =
+    "Last week " & [New ERs Last Week] & " vs 4-wk avg " & FORMAT ( [New ERs Prior 4 Wk Avg], "0.0" )
+
+// Status tokens (critical / serious / good). Always pair with an icon + the status word.
+[Status Colour] =
+SWITCH (
+    SELECTEDVALUE ( Tickets[Status] ),
+    "Overdue", "#FF3C14",
+    "Work Started", "#00A88F",
+    "Open", "#0000A0",
+    "#8A8AA8"
+)
+
+// Background tint for Days Overdue (critical ramp, text stays ink colour)
+[Days Overdue Colour] =
+VAR d = MAX ( Tickets[Days Overdue] )
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( d ), BLANK (), d > 14, "#FFE2DB", d > 7, "#FFEEE9", "#FFF7F5" )
+
+// Dynamic title for the action list after slicing
+[Action List Title] =
+VAR a = IF ( ISFILTERED ( DimAsset[Area] ), CONCATENATEX ( VALUES ( DimAsset[Area] ), DimAsset[Area], ", " ), "All areas" )
+RETURN
+    "Overdue & due-soon actions - " & a
+
+// Table helpers: conditional-format icons need numbers, so these return text
+// (icon + word) and a matching font colour for Format > Cell elements > Font colour > Field value.
+[Update Label] =
+IF ( MAX ( Tickets[Has Update Comment] ), "Yes", "! None" )
+
+[Update Colour] =
+IF ( MAX ( Tickets[Has Update Comment] ), "#5A5A7A", "#FF3C14" )
+
+[Status Label] =
+SWITCH (
+    SELECTEDVALUE ( Tickets[Status] ),
+    "Overdue", "● Overdue",
+    "Work Started", "✓ Work started",
+    "Open", "Open",
+    SELECTEDVALUE ( Tickets[Status] )
+)

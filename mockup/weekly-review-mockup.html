@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock-up – ER Weekly Review</title>
+<!-- Design reference for the Power BI build (1280x720 canvas per page).
+     Charts are the real Deneb specs from deneb/ rendered with Vega-Lite against
+     deneb/sample-data (npm run deneb). Tiles, slicers and the table are native
+     Power BI visuals styled by theme/mars-er-theme.json. -->
+<style>
+  :root{
+    --mars-blue:#0000A0; --accent:#00D7B9;
+    --critical:#FF3C14; --warning:#FF8200; --good:#00A88F;
+    --ink:#1A1A40; --ink-2:#5A5A7A; --hair:#E4E4F0; --page:#F4F4FA; --surface:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#d9d9e3;padding:20px;display:grid;gap:20px;justify-content:center}
+  .page{width:1280px;height:720px;background:var(--page);display:grid;gap:12px;padding:0 16px 16px;overflow:hidden}
+  .p1{grid-template-rows:52px 34px 88px 240px 1fr}
+  .p2{grid-template-rows:52px 34px 290px 1fr}
+
+  header{margin:0 -16px;background:var(--mars-blue);color:#fff;display:flex;align-items:center;gap:20px;padding:0 24px}
+  .wordmark{font-weight:800;font-size:21px;letter-spacing:1.5px}
+  header h1{font-size:16px;font-weight:600}
+  nav{display:flex;gap:4px;margin-left:12px}
+  nav span{font-size:12px;padding:6px 12px;border-radius:16px;color:#C9C9F0}
+  nav span.on{background:var(--accent);color:var(--mars-blue);font-weight:700}
+  .asof{margin-left:auto;font-size:12px;color:#C9C9F0}
+
+  .filters{display:flex;gap:10px;align-items:center}
+  .filters .f{background:var(--surface);border:1px solid var(--hair);border-radius:6px;font-size:12px;padding:6px 10px;min-width:150px;display:flex;justify-content:space-between;color:var(--ink)}
+  .filters .f b{font-weight:400;color:var(--ink-2);margin-right:8px}
+  .filters .note{margin-left:auto;font-size:11px;color:var(--ink-2)}
+
+  .card{background:var(--surface);border:1px solid var(--hair);border-radius:8px;padding:12px 12px 8px;min-width:0}
+  .card h2{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
+  .card p.sub{font-size:11px;color:var(--ink-2);margin-bottom:4px}
+  .card img{display:block}
+
+  .kpis{display:grid;grid-template-columns:1.35fr repeat(5,1fr);gap:12px}
+  .tile{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px}
+  .tile .label{font-size:12px;color:var(--ink-2)}
+  .tile .value{font-size:30px;font-weight:600;line-height:1.1;color:var(--ink)}
+  .tile .delta{font-size:11px;color:var(--ink-2)}
+  .tile.hero{flex-direction:row;align-items:center;gap:14px}
+  .tile.hero .value{font-size:52px;color:var(--mars-blue)}
+  .flag{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+  .flag i{font-style:normal;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;color:#fff;font-size:9px}
+  .crit{color:var(--critical)} .crit i{background:var(--critical)}
+  .warn i{background:var(--warning)}
+
+  .row{display:grid;gap:12px}
+  .r3{grid-template-columns:repeat(3,1fr)}
+  .rT{grid-template-columns:800px 1fr}
+  .r2{grid-template-columns:1fr 1fr}
+
+  table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+  th{color:var(--ink-2);font-weight:600;text-align:left;padding:5px 8px;border-bottom:1px solid var(--hair);font-size:11px}
+  td{padding:5px 8px;border-bottom:1px solid var(--hair);white-space:nowrap}
+  td.num{text-align:right}
+  td.sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;color:var(--ink-2)}
+  .t3{background:#FFE2DB} .t2{background:#FFEEE9} .t1{background:#FFF7F5}
+  .stack{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .mini .value{font-size:26px}
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1: WEEKLY REVIEW ======================= -->
+<div class="page p1">
+  <header>
+    <span class="wordmark">MARS</span><h1>Event Report weekly review</h1>
+    <nav><span class="on">Weekly review</span><span>Action list</span><span>Trends &amp; themes</span><span>Data health</span></nav>
+    <span class="asof">Data as at 14 Feb 2024</span>
+  </header>
+
+  <div class="filters">
+    <div class="f"><span><b>Department</b>All</span>▾</div>
+    <div class="f"><span><b>Area</b>All</span>▾</div>
+    <div class="f"><span><b>Priority</b>All</span>▾</div>
+    <span class="note">Event Reports only · ageing also counts abnormalities</span>
+  </div>
+
+  <section class="kpis">
+    <div class="card tile hero">
+      <div class="value">17</div>
+      <div><div class="label">Overdue ERs</div>
+        <div class="delta"><span class="flag crit"><i>!</i>37% of open ERs</span><br>avg 11 days past due</div></div>
+    </div>
+    <div class="card tile"><div class="label">Open ERs</div><div class="value">46</div><div class="delta">16 open · 13 started</div></div>
+    <div class="card tile"><div class="label">Overdue, no update</div><div class="value">5</div><div class="delta"><span class="flag crit"><i>!</i>escalate first</span></div></div>
+    <div class="card tile"><div class="label">Due in next 7 days</div><div class="value">17</div><div class="delta"><span class="flag warn"><i>▲</i>by 21 Feb</span></div></div>
+    <div class="card tile"><div class="label">High priority</div><div class="value">7</div><div class="delta">affecting output</div></div>
+    <div class="card tile"><div class="label">New this week</div><div class="value">6</div><div class="delta">last wk 14 · 4-wk avg 10</div></div>
+  </section>
+
+  <section class="row r3">
+    <div class="card"><h2>ERs raised per week</h2><p class="sub">by priority · week of 12 Feb is in progress</p><img src="charts/01-weekly-priority.svg" alt="ERs raised per week by priority"></div>
+    <div class="card"><h2>Where the overdue work sits</h2><p class="sub">top 8 areas, most overdue first</p><img src="charts/02-area-overdue.svg" alt="ERs by area split overdue vs not yet due"></div>
+    <div class="card"><h2>Recurring themes</h2><p class="sub">issues sharing a root cause (2 or more)</p><img src="charts/03-themes.svg" alt="Issues by recurring theme"></div>
+  </section>
+
+  <section class="row rT">
+    <div class="card"><h2>Top overdue actions</h2><p class="sub">most days past due first · hover for full text · right-click → Ticket detail</p>
+      <table>
+        <thead><tr><th>Ticket</th><th>Area</th><th>Priority</th><th>Days late</th><th>Last update by</th><th>Update</th><th>Summary</th></tr></thead>
+        <tbody>
+          <tr><td><b>ER-13</b></td><td>Line 7 Process</td><td>Not set</td><td class="num t3">25</td><td>Chris</td><td>Yes</td><td class="sum">Elbow dropped into lung stuffer – no E-stop found</td></tr>
+          <tr><td><b>ER-2</b></td><td>LBL Pack 6</td><td>Not set</td><td class="num t3">19</td><td>Jared</td><td><span class="flag crit"><i>!</i>None</span></td><td class="sum">Miscounting of bags, early firing of steps</td></tr>
+          <tr><td><b>ER-30</b></td><td>Line 7 Process</td><td>Not set</td><td class="num t3">17</td><td>Leon</td><td>Yes</td><td class="sum">Oven shutdown during run, zone temps low</td></tr>
+          <tr><td><b>ER-34</b></td><td>SBL Pack 3</td><td>Not set</td><td class="num t3">16</td><td>Graham</td><td>Yes</td><td class="sum">#1 O2 sensor reads incorrectly</td></tr>
+          <tr><td><b>ER-49</b></td><td>SBL Pack 1</td><td>Low</td><td class="num t2">13</td><td>Chris</td><td>Yes</td><td class="sum">Pneumatic hose kinked – bags delivered incorrectly</td></tr>
+          <tr><td><b>ER-61</b></td><td>DMH</td><td><b>High</b></td><td class="num t2">11</td><td>Cameron</td><td><span class="flag crit"><i>!</i>None</span></td><td class="sum">Poor air quality around IBC frames (health)</td></tr>
+          <tr><td><b>ER-77</b></td><td>Extrusion</td><td><b>High</b></td><td class="num t1">7</td><td>Tim</td><td><span class="flag crit"><i>!</i>None</span></td><td class="sum">&gt;5% wedgy kibbles in finished product</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card"><h2>How old is the open work?</h2><p class="sub">ERs + abnormalities by age · darker = older</p>
+      <img src="charts/04-ageing.svg" alt="Open issues by age band">
+    </div>
+  </section>
+</div>
+
+<!-- ======================= PAGE 3: TRENDS & THEMES + DATA HEALTH ======================= -->
+<div class="page p2">
+  <header>
+    <span class="wordmark">MARS</span><h1>Event Report weekly review</h1>
+    <nav><span>Weekly review</span><span>Action list</span><span class="on">Trends &amp; themes</span><span>Data health</span></nav>
+    <span class="asof">Data as at 14 Feb 2024</span>
+  </header>
+  <div class="filters">
+    <div class="f"><span><b>Department</b>All</span>▾</div>
+    <div class="f"><span><b>Area</b>All</span>▾</div>
+    <div class="f"><span><b>Priority</b>All</span>▾</div>
+  </div>
+  <section class="row r2">
+    <div class="card"><h2>Are we keeping up?</h2><p class="sub">ERs raised vs ERs falling due each week · one shared scale</p><img src="charts/05-raised-vs-due.svg" alt="Raised versus falling due per week"></div>
+    <div class="card"><h2>Where each theme lands</h2><p class="sub">issues by theme and department · darker = more</p><img src="charts/06-theme-heatmap.svg" alt="Theme by department heatmap"></div>
+  </section>
+  <section class="row r2">
+    <div class="card"><h2>Who raises tickets</h2><p class="sub">top 10 accounts · shared logins in blue</p><img src="charts/07-created-by.svg" alt="Tickets by creating account"></div>
+    <div class="card">
+      <h2>Data health</h2><p class="sub">gaps that limit what this report can say</p>
+      <div class="stack">
+        <div class="tile mini"><div class="label">Shared-login tickets</div><div class="value">50%</div><div class="delta">77 of 153 · "Line", "GenericUser"</div></div>
+        <div class="tile mini"><div class="label">ERs with no priority</div><div class="value">8</div><div class="delta">all raised before 22 Jan</div></div>
+        <div class="tile mini"><div class="label">Abnormalities, no due date</div><div class="value">25<span style="font-size:15px;color:var(--ink-2)"> / 27</span></div><div class="delta">no follow-up clock</div></div>
+        <div class="tile mini"><div class="label">Closed tickets in extract</div><div class="value">0</div><div class="delta">cycle time not measurable yet</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

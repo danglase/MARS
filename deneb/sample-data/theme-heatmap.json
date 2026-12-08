@@ -1,0 +1,87 @@
+[
+ {
+  "Theme": "AGV & despatch",
+  "Department": "Logistics",
+  "Issues": 2
+ },
+ {
+  "Theme": "Air lines",
+  "Department": "Packing",
+  "Issues": 4
+ },
+ {
+  "Theme": "Film & splice",
+  "Department": "Logistics",
+  "Issues": 1
+ },
+ {
+  "Theme": "Film & splice",
+  "Department": "Packing",
+  "Issues": 3
+ },
+ {
+  "Theme": "Master data",
+  "Department": "Packing",
+  "Issues": 1
+ },
+ {
+  "Theme": "Master data",
+  "Department": "Process",
+  "Issues": 1
+ },
+ {
+  "Theme": "Material supply",
+  "Department": "Packing",
+  "Issues": 3
+ },
+ {
+  "Theme": "Material supply",
+  "Department": "Process",
+  "Issues": 3
+ },
+ {
+  "Theme": "Other / one-off",
+  "Department": "Packing",
+  "Issues": 20
+ },
+ {
+  "Theme": "Other / one-off",
+  "Department": "Process",
+  "Issues": 14
+ },
+ {
+  "Theme": "Other / one-off",
+  "Department": "Site & GMP",
+  "Issues": 4
+ },
+ {
+  "Theme": "Pilz safety PLC",
+  "Department": "Packing",
+  "Issues": 1
+ },
+ {
+  "Theme": "Pilz safety PLC",
+  "Department": "Process",
+  "Issues": 3
+ },
+ {
+  "Theme": "Product quality",
+  "Department": "Packing",
+  "Issues": 1
+ },
+ {
+  "Theme": "Product quality",
+  "Department": "Process",
+  "Issues": 6
+ },
+ {
+  "Theme": "Vision / date code",
+  "Department": "Packing",
+  "Issues": 4
+ },
+ {
+  "Theme": "WRS drain",
+  "Department": "Process",
+  "Issues": 2
+ }
+]
