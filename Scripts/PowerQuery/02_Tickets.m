@@ -116,9 +116,9 @@ let
     AddAge = Table.AddColumn(AddShift, "Age (days)", each
         Duration.Days(AsOf - [Created Date]), Int64.Type),
     AddAgeBand = Table.AddColumn(AddAge, "Age Band", each
-        if [Age (days)] <= 7 then "0-7 days"
-        else if [Age (days)] <= 14 then "8-14 days"
-        else if [Age (days)] <= 28 then "15-28 days"
+        if [#"Age (days)"] <= 7 then "0-7 days"
+        else if [#"Age (days)"] <= 14 then "8-14 days"
+        else if [#"Age (days)"] <= 28 then "15-28 days"
         else "29+ days", type text),
     AddAgeBandSort = Table.AddColumn(AddAgeBand, "Age Band Sort", each
         List.PositionOf({"0-7 days", "8-14 days", "15-28 days", "29+ days"}, [Age Band]) + 1, Int64.Type),
