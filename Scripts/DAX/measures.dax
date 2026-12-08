@@ -97,11 +97,16 @@ DEFINE
 
     // Table helpers: conditional-format icons need numbers, so these return text
     // (icon + word) and a matching font colour for Format > Cell elements > Font colour > Field value.
+    // Blank when no ticket is in context, so tables don't list every
+    // ticket x department combination (a measure that is never blank keeps
+    // every row of a cross join).
     MEASURE '_Overview'[Update Label] =
-    IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "Yes", "! None" )
+    VAR u = SELECTEDVALUE ( Tickets[Has Update Comment] )
+    RETURN IF ( NOT ISBLANK ( u ), IF ( u, "Yes", "! None" ) )
 
     MEASURE '_Overview'[Update Colour] =
-    IF ( SELECTEDVALUE ( Tickets[Has Update Comment] ), "#5A5A7A", "#FF3C14" )
+    VAR u = SELECTEDVALUE ( Tickets[Has Update Comment] )
+    RETURN IF ( NOT ISBLANK ( u ), IF ( u, "#5A5A7A", "#FF3C14" ) )
 
     // ================================================= _Action
     // Dynamic title for the action list after slicing
@@ -121,8 +126,7 @@ DEFINE
         SELECTEDVALUE ( Tickets[Status] ),
         "Overdue", "#FF3C14",
         "Work Started", "#00A88F",
-        "Open", "#0000A0",
-        "#8A8AA8"
+        "Open", "#0000A0"
     )
 
     // ================================================= _Trends
