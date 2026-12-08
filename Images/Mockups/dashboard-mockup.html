@@ -62,6 +62,16 @@
   .t3{background:#FFE2DB} .t2{background:#FFEEE9} .t1{background:#FFF7F5}
   .stack{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
   .mini .value{font-size:26px}
+  .pA{grid-template-rows:60px 36px 1fr}
+  .seg{margin-left:auto;display:flex;background:var(--surface);border:1px solid var(--hair);border-radius:6px;padding:2px;gap:2px}
+  .seg span{font-size:12px;padding:5px 10px;border-radius:4px;color:var(--ink)}
+  .seg span.on{background:var(--mars-blue);color:#fff;font-weight:600}
+  table.act{table-layout:fixed}
+  table.act td,table.act th{overflow:hidden;text-overflow:ellipsis;padding:4px 6px;white-space:nowrap}
+  table.act th.num{text-align:right}
+  .st{font-weight:600} .st.crit{color:var(--critical)} .st.good{color:var(--good)}
+  td.stale{background:#FFF1E0}
+  .none{color:#B0B0C4}
 </style>
 </head>
 <body>
@@ -70,7 +80,7 @@
 <div class="page p1">
   <header>
     <img class="logo" src="../Brand/mars-logo-white.png" alt="Mars"><h1>Events Report</h1>
-    <nav><span class="on">Overview</span><span>Action list</span><span>Trends &amp; themes</span><span>Data health</span></nav>
+    <nav><span class="on">Overview</span><span>Action list</span><span>Trends &amp; themes</span></nav>
     <span class="asof">Data as at 14 Feb 2024</span>
   </header>
 
@@ -104,15 +114,63 @@
   <section class="row rT">
     <div class="card"><h2>Top overdue actions</h2><p class="sub">most days past due first · hover for full text · right-click → Ticket detail</p>
       <table>
-        <thead><tr><th>Ticket</th><th>Area</th><th>Equipment</th><th>Priority</th><th>Due</th><th>Days late</th><th>Last update by</th><th>Update</th><th>Summary</th></tr></thead>
+        <thead><tr><th>Ticket</th><th>Area</th><th>Equipment</th><th>Priority</th><th>Due</th><th>Days late</th><th>Last update by</th><th>Summary</th></tr></thead>
         <tbody>
-          <tr><td><b>ER-13</b></td><td>Line 7 Process</td><td>Jerky Batching</td><td>Not set</td><td>20 Jan</td><td class="num t3">25</td><td>Chris</td><td>Yes</td><td class="sum">Elbow dropped into lung stuffer – no E-stop found; drive and flights damaged</td></tr>
-          <tr><td><b>ER-2</b></td><td>LBL Pack 6</td><td>Pack 6 Palletiser</td><td>Not set</td><td>26 Jan</td><td class="num t3">19</td><td>Jared</td><td><span class="flag crit"><i>!</i>None</span></td><td class="sum">Miscounting of bags and early firing of steps from bad sensor reads</td></tr>
-          <tr><td><b>ER-30</b></td><td>Line 7 Process</td><td>Jerky Oven</td><td>Not set</td><td>28 Jan</td><td class="num t3">17</td><td>Leon</td><td>Yes</td><td class="sum">Oven shut down mid-run twice, zone temps 175–185°</td></tr>
-          <tr><td><b>ER-34</b></td><td>SBL Pack 3</td><td>Pack 3 Bagger</td><td>Not set</td><td>29 Jan</td><td class="num t3">16</td><td>Graham</td><td>Yes</td><td class="sum">#1 O2 sensor reads incorrectly, dips below set point</td></tr>
-          <tr><td><b>ER-11</b></td><td>SBL Pack 2</td><td>Pack 2 Bagger</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td>Yes</td><td class="sum">Air hose loose, blew off on restart – part hard to find</td></tr>
-          <tr><td><b>ER-6</b></td><td>DMH</td><td>Micros Outfeed</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Jason</td><td>Yes</td><td class="sum">Micros delivered out of tolerance – over-dispensing</td></tr>
-          <tr><td><b>ER-16</b></td><td>SBL Pack 1</td><td>Pack 1 Baler</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td>Yes</td><td class="sum">Bale splice breaks when switching to Sealer 2 roll – brake won't release</td></tr>
+          <tr><td><b>ER-13</b></td><td>Line 7 Process</td><td>Jerky Batching</td><td>Not set</td><td>20 Jan</td><td class="num t3">25</td><td>Chris</td><td class="sum">Elbow dropped into lung stuffer – no E-stop found; drive and flights damaged</td></tr>
+          <tr><td><b>ER-2</b></td><td>LBL Pack 6</td><td>Pack 6 Palletiser</td><td>Not set</td><td>26 Jan</td><td class="num t3">19</td><td>Jared</td><td class="sum">Miscounting of bags and early firing of steps from bad sensor reads</td></tr>
+          <tr><td><b>ER-30</b></td><td>Line 7 Process</td><td>Jerky Oven</td><td>Not set</td><td>28 Jan</td><td class="num t3">17</td><td>Leon</td><td class="sum">Oven shut down mid-run twice, zone temps 175–185°</td></tr>
+          <tr><td><b>ER-34</b></td><td>SBL Pack 3</td><td>Pack 3 Bagger</td><td>Not set</td><td>29 Jan</td><td class="num t3">16</td><td>Graham</td><td class="sum">#1 O2 sensor reads incorrectly, dips below set point</td></tr>
+          <tr><td><b>ER-11</b></td><td>SBL Pack 2</td><td>Pack 2 Bagger</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td class="sum">Air hose loose, blew off on restart – part hard to find</td></tr>
+          <tr><td><b>ER-6</b></td><td>DMH</td><td>Micros Outfeed</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Jason</td><td class="sum">Micros delivered out of tolerance – over-dispensing</td></tr>
+          <tr><td><b>ER-16</b></td><td>SBL Pack 1</td><td>Pack 1 Baler</td><td>Not set</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td class="sum">Bale splice breaks when switching to Sealer 2 roll – brake won't release</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= PAGE 2: ACTION LIST ======================= -->
+<div class="page pA">
+  <header>
+    <img class="logo" src="../Brand/mars-logo-white.png" alt="Mars"><h1>Events Report</h1>
+    <nav><span>Overview</span><span class="on">Action list</span><span>Trends &amp; themes</span></nav>
+    <span class="asof">Data as at 14 Feb 2024</span>
+  </header>
+  <div class="filters">
+    <div class="f"><span><b>Week</b>All</span>▾</div>
+    <div class="f"><span><b>Department</b>All</span>▾</div>
+    <div class="f"><span><b>Area</b>All</span>▾</div>
+    <div class="f"><span><b>Priority</b>All</span>▾</div>
+    <div class="seg"><span class="on">All actions</span><span>Overdue</span><span>Overdue, no update</span><span>Due in 7 days</span><span>High priority</span></div>
+  </div>
+  <section class="row rT">
+    <div class="card"><h2>Overdue &amp; due-soon actions – All areas</h2><p class="sub">35 actions · 18 overdue, 17 due by 21 Feb · most days late first, then by due date · hover for full text · right-click → Ticket detail</p>
+      <table class="act">
+        <colgroup><col style="width:80px"><col style="width:110px"><col style="width:64px"><col style="width:130px"><col style="width:132px"><col style="width:56px"><col style="width:46px"><col style="width:88px"><col style="width:46px"><col style="width:250px"><col></colgroup>
+        <thead><tr><th>Ticket</th><th>Status</th><th>Priority</th><th>Area</th><th>Equipment</th><th>Due</th><th class="num">Late</th><th>Updated by</th><th class="num">Idle</th><th>Summary</th><th>Latest comment</th></tr></thead>
+        <tbody>
+          <tr><td><b>ER-13</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>Line 7 Process</td><td>Jerky Batching</td><td>20 Jan</td><td class="num t3">25</td><td>Chris</td><td class="num">2</td><td class="sum">When removing clamp to remove infeed elbow on pipe work to…</td><td class="sum">New drive end sections manufactured by Buttler Eng. Dam…</td></tr>
+          <tr><td><b>ER-2</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>LBL Pack 6</td><td>Pack 6 Palletiser</td><td>26 Jan</td><td class="num t3">19</td><td>Jared</td><td class="num stale">24</td><td class="sum">Miscounting of bags and early firing of steps triggered by…</td><td class="sum"><span class="none">–</span></td></tr>
+          <tr><td><b>ER-30</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>Line 7 Process</td><td>Jerky Oven</td><td>28 Jan</td><td class="num t3">17</td><td>Leon</td><td class="num stale">22</td><td class="sum">Oven shutdown during run then once we restarted it went dow…</td><td class="sum">Please involve shift reliability to determine fix and r…</td></tr>
+          <tr><td><b>ER-34</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>SBL Pack 3</td><td>Pack 3 Bagger</td><td>29 Jan</td><td class="num t3">16</td><td>Graham</td><td class="num">2</td><td class="sum">#1 O2 sensor reads incorrectly at Pack 3, stays at 19.5% an…</td><td class="sum">O2 sensor calibrated. Issued documentation to Reliabili…</td></tr>
+          <tr><td><b>ER-11</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>SBL Pack 2</td><td>Pack 2 Bagger</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td class="num">2</td><td class="sum">Air hose was loose and throwing fault of low air, attempted…</td><td class="sum">No further action required. No follow up notification e…</td></tr>
+          <tr><td><b>ER-16</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>SBL Pack 1</td><td>Pack 1 Baler</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td class="num">2</td><td class="sum">Bale splice correctly but breaks every time it changes to S…</td><td class="sum">Russell Yeomans, Phil Lyon, Peter Casani have work stre…</td></tr>
+          <tr><td><b>ER-6</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>DMH</td><td>Micros Outfeed</td><td>31 Jan</td><td class="num t2">14</td><td>Jason</td><td class="num stale">8</td><td class="sum">delivery of micros to out of tolerance, over dispensing</td><td class="sum">The timer in step 6 has 100 seconds to wait for correct…</td></tr>
+          <tr><td><b>ER-49</b></td><td><span class="st crit">● Overdue</span></td><td>Low</td><td>SBL Pack 1</td><td>Pack 1 Bagger</td><td>01 Feb</td><td class="num t2">13</td><td>Chris</td><td class="num">2</td><td class="sum">Pneumatic hose was kinked causing bags to be delivered inco…</td><td class="sum">Standardise air line material. Incorrect tubing used at…</td></tr>
+          <tr><td><b>ER-61</b></td><td><span class="st crit">● Overdue</span></td><td>High</td><td>DMH</td><td>Micros Infeed</td><td>03 Feb</td><td class="num t2">11</td><td>Cameron</td><td class="num stale">8</td><td class="sum">Poor air quality that could lead to health Curttining aroun…</td><td class="sum"><span class="none">–</span></td></tr>
+          <tr><td><b>ER-66</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>Dry Process - Line B</td><td>Line B Drying</td><td>05 Feb</td><td class="num t2">9</td><td>Dane</td><td class="num">2</td><td class="sum">While emptying the line b sifter reject bin, at the very bo…</td><td class="sum">After investigation of product pathways a controlled st…</td></tr>
+          <tr><td><b>ER-75</b></td><td><span class="st crit">● Overdue</span></td><td>High</td><td>SBL Pack 3</td><td>Pack 3 Infeed</td><td>06 Feb</td><td class="num t2">8</td><td>GenericUser</td><td class="num">1</td><td class="sum">When starting the EUK Senior Small Breed 3x3 on Pack 3 the…</td><td class="sum">Assessed samples and compared them with the previous tw…</td></tr>
+          <tr><td><b>ER-86</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>Dry Process - Line A</td><td>Line A Extrusion</td><td>06 Feb</td><td class="num t2">8</td><td>GenericUser</td><td class="num">1</td><td class="sum">WRS scrap came up through the drain in the die plate room,…</td><td class="sum">Issue reassigned to find the root cause of the excessiv…</td></tr>
+          <tr><td><b>ER-77</b></td><td><span class="st crit">● Overdue</span></td><td>High</td><td>Extrusion</td><td>Extrusion</td><td>07 Feb</td><td class="num t1">7</td><td>Tim</td><td class="num">2</td><td class="sum">More than 5% of wedgy kibbles are contained in Finished Pro…</td><td class="sum"><span class="none">–</span></td></tr>
+          <tr><td><b>ER-17</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>SBL Pack 1</td><td>Pack 1 Baler</td><td>08 Feb</td><td class="num t1">6</td><td>Stephanie</td><td class="num stale">26</td><td class="sum">currently being looked into.</td><td class="sum"><span class="none">–</span></td></tr>
+          <tr><td><b>DEFECT-72</b></td><td><span class="st crit">● Overdue</span></td><td>n/a</td><td>LBL Pack 5</td><td>Pack 5 Palletiser</td><td>12 Feb</td><td class="num t1">2</td><td>Michael</td><td class="num">2</td><td class="sum">Cooling fan not working checked by contract sparky power su…</td><td class="sum"><span class="none">–</span></td></tr>
+          <tr><td><b>ER-105</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>Line 7 Pack</td><td>C&amp;T Pack Area - Gener…</td><td>12 Feb</td><td class="num t1">2</td><td>Tim</td><td class="num">2</td><td class="sum">I&#x27;ve attempted to do my packaging returns for the 167g Beef…</td><td class="sum"><span class="none">–</span></td></tr>
+          <tr><td><b>ER-76</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>IMS</td><td>IMS Pack conveyors</td><td>12 Feb</td><td class="num t1">2</td><td>Leon</td><td class="num">1</td><td class="sum">Safety PLC 649 had a hardware fault at 9:30 and 11:30pm dro…</td><td class="sum">Todd is waiting for a email reply from PILZ about this…</td></tr>
+          <tr><td><b>ER-54</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>Extrusion</td><td>Extrusion</td><td>13 Feb</td><td class="num t1">1</td><td>Jason</td><td class="num">6</td><td class="sum">WRS drain at the die plate room is pushing waste out on to…</td><td class="sum">I reviewed trending for the past 30 days and found we a…</td></tr>
+          <tr><td><b>ER-47</b></td><td><span class="st">Open</span></td><td>Medium</td><td>Dry Process - Line B</td><td>Line B Extrusion</td><td>14 Feb</td><td class="num"></td><td>Crystal</td><td class="num stale">13</td><td class="sum">While running RC MAXI 8+, was unable to get shape size and…</td><td class="sum"><span class="none">–</span></td></tr>
+          <tr><td><b>ER-45</b></td><td><span class="st">Open</span></td><td>Medium</td><td>Dry Process - Line B</td><td>Line B Extrusion</td><td>15 Feb</td><td class="num"></td><td>GenericUser</td><td class="num">1</td><td class="sum">BSB needed to be Call-out to deliver 1000KG of the Material…</td><td class="sum">BSB delivered by 22:30, only 250kgs of the requested 10…</td></tr>
+          <tr><td><b>ER-53</b></td><td><span class="st">Open</span></td><td>Medium</td><td>SBL Pack 3</td><td>Pack 3 Bagger</td><td>15 Feb</td><td class="num"></td><td>Crystal</td><td class="num stale">13</td><td class="sum">Datecode camera requires training by technician as datecode…</td><td class="sum"><span class="none">–</span></td></tr>
+          <tr><td><b>ER-43</b></td><td><span class="st good">✓ Work started</span></td><td>Medium</td><td>Dry Process - Line A</td><td>Line A Drying</td><td>15 Feb</td><td class="num"></td><td>GenericUser</td><td class="num">1</td><td class="sum">Gradual build up of fines and tallow/coating in the LNA rot…</td><td class="sum">I will pass this on to Jen, as Jen is looking at placin…</td></tr>
         </tbody>
       </table>
     </div>
@@ -123,7 +181,7 @@
 <div class="page p2">
   <header>
     <img class="logo" src="../Brand/mars-logo-white.png" alt="Mars"><h1>Events Report</h1>
-    <nav><span>Overview</span><span>Action list</span><span class="on">Trends &amp; themes</span><span>Data health</span></nav>
+    <nav><span>Overview</span><span>Action list</span><span class="on">Trends &amp; themes</span></nav>
     <span class="asof">Data as at 14 Feb 2024</span>
   </header>
   <div class="filters">

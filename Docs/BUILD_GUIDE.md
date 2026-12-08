@@ -7,7 +7,7 @@ Target time is about 2.5 hours. Every query, measure and colour is already in th
 | 1 | Power Query (parameters, fact, dimensions) | 30 min |
 | 2 | Model: relationships, sort-by, hide columns | 15 min |
 | 3 | Measures | 20 min |
-| 4 | Theme, Deneb charts, 4 report pages + drill-through | 75 min |
+| 4 | Theme, Deneb charts, 3 report pages + drill-through | 75 min |
 | 5 | Check against `Data/expected-values.txt` | 10 min |
 
 ---
@@ -56,10 +56,10 @@ Housekeeping:
 
 ## 3. Measures
 
-1. Make one measure table per page: **Home > Enter data**, name it `_Overview`, and load it. Repeat for `_Action`, `_Trends` and `_DataHealth`.
+1. Make one measure table per page: **Home > Enter data**, name it `_Overview`, and load it. Repeat for `_Action` and `_Trends`.
 2. **View > DAX query view > New query**. Paste all of `Scripts/DAX/measures.dax`.
 3. Click **Run** (Ctrl+F5). The result row at the bottom should read 46, 17, 5, 17, 7, 6, 14, 10.
-4. Click **Update model: Add 36 new measures** (the grey link above `DEFINE`). Every measure is created in its page table in one go. Shared measures (`[Tickets]`, `[Event Reports]`, `[Issues]`, `[As Of Date]`) are in `_Overview`.
+4. Click **Update model: Add 39 new measures** (the grey link above `DEFINE`). Every measure is created in its page table in one go. Shared measures (`[Tickets]`, `[Event Reports]`, `[Issues]`, `[As Of Date]`) are in `_Overview`.
 5. Delete each table's dummy column. The four tables then move to the top of the field list.
 6. Formats can't be set from a query: in Model view set `% ERs Overdue` and `% Raised On Shared Account` to Percentage. Optionally give `_Overview` display folders (Base, Tiles, Formatting; marked in the script).
 
@@ -102,11 +102,11 @@ Design rules, palette and layout are in `Docs/DESIGN.md`. Target look: `Images/M
 |---|---|---|---|
 | `01-raised-by-day.json` | 1 | `DimDate[Date]`, `Tickets[Priority]`, `Tickets[Priority Sort]`, `[Event Reports]` | ERs raised by day / by priority |
 | `02-area-overdue.json` | 1 | `DimAsset[Area]`, `[Event Reports]`, `[Overdue ERs]` | Where the overdue work sits / top 8 areas |
-| `03-themes.json` | 1, 3 | `Tickets[Theme]`, `[Issues]` | Recurring themes / 2+ issues with the same root cause |
+| `03-themes.json` | 1 | `Tickets[Theme]`, `[Issues]` | Recurring themes / 2+ issues with the same root cause |
 | `04-ageing.json` | optional (removed from Overview) | `Tickets[Age Band]`, `[Issues]` | How old is the open work? |
 | `05-raised-vs-due.json` | 3 | `DimDate[Week Start]`, `[Event Reports]`, `[ERs Due]`, `[As Of Date]` | Are we keeping up? |
 | `06-theme-heatmap.json` | 3 | `Tickets[Theme]`, `DimAsset[Department]`, `[Issues]` | Where each theme lands |
-| `07-created-by.json` | 4 | `Tickets[Created By]`, `Tickets[Raised On Shared Account]`, `[Tickets]` | Who raises tickets |
+| `07-created-by.json` | 3 | `Tickets[Created By]`, `Tickets[Raised On Shared Account]`, `[Tickets]` | Who raises tickets |
 
 Card titles: use the visual's own **Title** (Segoe UI Semibold 12, `#1A1A40`) and **Subtitle** (10, `#5A5A7A`). The specs leave axis titles off on purpose, so the card title says what is plotted.
 
@@ -120,7 +120,7 @@ Page filter: `Tickets[Ticket Type]` = Event Report.
 | **Hero tile**: Overdue ERs | New **Card** visual. Value `[Overdue ERs]`, 44pt, colour `#0000A0`. Label "Overdue ERs". Reference label `[KPI Overdue Subtitle]` |
 | 5 stat tiles | New Card visual with 5 values: `[Event Reports]` ("Open ERs"), `[Overdue - No Update]`, `[Due Next 7 Days]`, `[High Priority Open]`, `[New ERs This Week]` (reference label `[KPI New Subtitle]`). Values 24pt `#1A1A40`, labels 10pt `#5A5A7A`. No accent bars or coloured numbers: the hero is the only loud number |
 | 3 Deneb charts | specs 01, 02, 03 (see 4c), one row, equal widths |
-| Table: Top overdue actions (full width, 1248 wide) | Ticket, Area, Equipment, Priority, Due Date, Days Overdue (rename "Days late"), Status Updated By (rename "Last update by"), `[Update Label]` (rename "Update"), Summary. Filter Status = Overdue, sort by Days Overdue descending; the table scrolls past the first 7 rows. Row padding 3px. **Days Overdue**: background colour from field value `[Days Overdue Colour]`. **Update**: font colour from field value `[Update Colour]`, which turns "! None" red. Header and gridlines come from the theme. Tooltip: tooltip page (below) |
+| Table: Top overdue actions (full width, 1248 wide) | `Tickets[Ticket]`, `DimAsset[Area]`, `DimAsset[Equipment]`, Priority, Due Date, Days Overdue (rename "Days late"), Status Updated By (rename "Last update by"), Summary. Visual filter: Days Overdue **is greater than 0**. Sort by Days Overdue descending; the table scrolls past the first 7 rows. Row padding 3px. **Days Overdue**: background colour from field value `[Days Overdue Colour]`. Header and gridlines come from the theme. Tooltip: tooltip page (below) |
 
 ### Clickable KPI cards (Overview)
 Clicking a card filters the whole page to that card's tickets. Click again (or Clear) to show everything.
@@ -131,28 +131,44 @@ Clicking a card filters the whole page to that card's tickets. Click again (or C
    - Pick it in the slicer, select only the slicer in the Selection pane, and click **Add** in Bookmarks.
    - Name the bookmark after the KPI. In its **…** menu keep **Data** ticked, untick **Display** and **Current page**, and tick **Selected visuals**.
    - Make one more bookmark called **Clear** with nothing selected in the slicer.
-   - You end up with six: Overdue ERs, Overdue no update, Due in 7 days, High priority, New this week, Clear.
+   - You end up with six: Overdue, Overdue no update, Due in 7 days, High priority, New this week, Clear. (The KPI values cover ERs and abnormalities; the Overview page filter keeps them to ERs.)
 4. **Buttons.** Insert > Buttons > **Blank** for each card. Size it exactly over the card and set **Fill** to off (fully transparent). Under **Action**, set Type to Bookmark and pick that card's bookmark. On hover, set Fill to `#0000A0` at 94% transparency, which gives a faint tint.
-5. **Label.** Add a small text card bound to `[KPI Filter Label]` ("Showing: Overdue ERs") at the right of the filter row, plus a "Clear" button using the Clear bookmark. In Edit interactions, leave the slicer → label interaction on **Filter**.
+5. **Label.** Add a small text card bound to `[KPI Filter Label]` ("Showing: Overdue") at the right of the filter row, plus a "Clear" button using the Clear bookmark. In Edit interactions, leave the slicer → label interaction on **Filter**.
 6. In the Selection pane, order the layers so the buttons sit above the cards, and hide the slicer.
 
-The grid's visual filter (Days Overdue > 0) still applies. With "Due in next 7 days" picked, the grid is empty because none of those tickets are overdue yet. If you'd rather it follow the KPI, remove that filter and rely on the buttons.
+The grid's visual filter (Days Overdue > 0) still applies. With "Due in 7 days" picked, the grid is empty because none of those tickets are overdue yet. If you'd rather it follow the KPI, remove that filter and rely on the buttons.
 
 ### Page 2: Action list (used live in the meeting)
-- Title from `[Action List Title]`.
-- Three bookmark toggle buttons in the filter row: **Overdue** / **Due next 7 days** (`Due Next 7 Days` = True) / **Safety flagged** (`People Safety Flag` = True). Selected style: fill `#0000A0`, white text.
-- One full-width table: Ticket, Type, Area, Equipment, Priority, Due Date, Days Overdue, Days Since Update, Status Updated By, Summary, Ticket Comments. Word wrap on Summary and Comments.
-- Status column: use `[Status Label]` (● Overdue / ✓ Work started / Open) with font colour from field value `[Status Colour]`. The icon and the word always appear together.
+Mock-up: `Images/Mockups/02-action-list.png`. Background `02-action-list.png`: one full-width card.
 
-### Page 3: Trends & themes
-- 2×2 grid. Top row: Deneb **05** (raised vs due), Deneb **06** (heatmap). Bottom row: Deneb **03** (themes) and a text box naming the top 3 themes with an owner for each (see INTERVIEW_NOTES).
+- **Button slicer** on `KPIFilter[KPI]` at the right of the filter row (X 784, Y 72, 480 × 36). Insert > Slicer, then switch the visual to **Button slicer**. Turn on **Show "Select all" option** and rename it "All actions". Single select. Add a visual filter that excludes "New this week". Selected style: fill `#0000A0`, white bold text. Unselected: white, ink text, 4px radius.
+- **Table** (inside the card, 8px inset). Title from `[Action List Title]` (Format > Title > fx). Subtitle: "most days late first, then by due date · hover for full text · right-click → Ticket detail".
 
-### Page 4: Data health
-- Deneb **07** (who raises tickets).
-- New Card visual with 4 values: `[% Raised On Shared Account]`, `[ERs Priority Not Set]`, `[Abnormalities Without Due Date]`, `[Inspections Logged]`.
-- Text box: "No tickets are Closed in this extract, so cycle time can't be measured yet. Close tickets with a closing comment."
+| Column | Field | Notes |
+|---|---|---|
+| Ticket | `Tickets[Ticket]` | Bold |
+| Status | `[Status Label]` | Font colour fx → field value `[Status Colour]` (● Overdue red, ✓ Work started green) |
+| Priority | `Tickets[Priority]` | |
+| Area | `DimAsset[Area]` | |
+| Equipment | `DimAsset[Equipment]` | |
+| Due | `Tickets[Due Date]` | Format `d mmm` |
+| Late | `Tickets[Days Overdue]` (Don't summarize) | Background fx → `[Days Overdue Colour]` |
+| Updated by | `Tickets[Status Updated By]` | |
+| Idle | `Tickets[Days Since Update]` (Don't summarize) | Background fx → `[Days Idle Colour]` (amber past 7 days) |
+| Summary | `Tickets[Summary]` | Word wrap **off**, so rows stay one line and the tooltip page shows the full text |
+| Latest comment | `Tickets[Ticket Comments]` | Word wrap off |
 
-### Page 5: Ticket detail (drill-through, hidden) + tooltip page
+- Visual filter: `[Is Action]` **is 1**. This keeps issues that are overdue **or** due in the next 7 days (35 at the 14 Feb extract: 18 overdue, 17 due by 21 Feb).
+- Sort: Late descending. Then Shift+click Due to sort ascending as the second key.
+- Column widths (px): 80, 110, 64, 130, 132, 56, 46, 88, 46, 250, then the rest. Row padding 4px.
+- Tooltip: the tooltip page. Drill-through: Ticket detail.
+
+### Page 3: Trends & themes (with data health)
+Mock-up: `Images/Mockups/03-trends-and-health.png`.
+- 2×2 grid. Top row: Deneb **05** (raised vs due), Deneb **06** (heatmap). Bottom row: Deneb **07** (who raises tickets) and a **Data health** card.
+- Data health card: New Card visual, 2×2 layout, with 4 values: `[% Raised On Shared Account]` ("Shared-login tickets"), `[ERs Priority Not Set]` ("ERs with no priority"), `[Abnormalities Without Due Date]` ("Abnormalities, no due date"), `[Closed Tickets]` ("Closed tickets in extract", 0, with the note "cycle time not measurable yet").
+
+### Page 4: Ticket detail (drill-through, hidden) + tooltip page
 - Drill-through field `Tickets[Ticket]`. Multi-row card: ID, Status, Priority, Area, Equipment, Created, Due, Days Overdue, Reported By, Status Updated By. Two large text cards for Summary and Ticket Comments. Back button in the header.
 - **Tooltip page** (320×240, Page information > Allow use as tooltip): Ticket, Summary, Ticket Comments. Assign it to the tables on Pages 1 and 2.
 
@@ -160,7 +176,7 @@ The grid's visual filter (Days Overdue > 0) still applies. With "Due in next 7 d
 - **Alt text** on every visual: one sentence on what it shows.
 - Format > Edit interactions: the cards don't filter the charts.
 - Turn the visual header off on cards and the header shapes.
-- Mobile layout for Page 2 only, since supervisors are on the floor.
+- Mobile layout for Page 2 (Action list) only, since supervisors are on the floor.
 
 ## 5. Check
 Run `python Scripts/Tools/expected_values.py` (output is saved in `Data/expected-values.txt`). With no slicers set, the cards should read:

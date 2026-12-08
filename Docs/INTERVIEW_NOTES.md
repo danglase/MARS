@@ -10,7 +10,7 @@
 | Header has **"Last form update" twice** | Rename by position. The 2nd column is the status-change timestamp, which I checked against the Despatch row where the status changed at 00:06 | Promoting headers silently creates `…_1`, which is ambiguous |
 | Australian dates `d/mm/yyyy h:mm` | Type with culture `en-AU` | With US culture, 1/02 would become 2 Jan |
 | Escaped apostrophes `''` and double spaces | Cleaned in the free-text fields | Clean text in tooltips and the drill-through |
-| `Closing Comment` 100% empty, **0 closed tickets** | Column dropped. Flagged on the Data Health page | The extract has no closures, so cycle time can't be measured yet |
+| `Closing Comment` 100% empty, **0 closed tickets** | Column dropped. Flagged in the data health card on Trends & themes | The extract has no closures, so cycle time can't be measured yet |
 | `Area ➡ Equipment` in one field | Split into Area and Equipment, plus a Department grouping in DimAsset | Managers filter to their own floor |
 | Priority as a sentence, 8 blank | Split into Level + Impact; blank becomes "Not set" | All 8 blanks were raised before ~22 Jan, so the field probably became mandatory then |
 | 80 rows are checklist submissions with no ID or description | `Ticket Type` comes from the ID prefix. Issue KPIs exclude inspections | Otherwise "open tickets" is inflated by 80 |
@@ -22,7 +22,7 @@ Query groups: Parameters / Staging / Fact / Dimensions. Staging queries are not 
 ## 3. Model (5 min)
 - **Star schema**: `Tickets` fact, plus `DimDate` (marked as date table) and `DimAsset`. `ReportInfo` holds the as-of date for DAX.
 - **Role-playing date**: Created is the active relationship, Due is inactive and used through `USERELATIONSHIP` in `[ERs Due]`. That gives "raised vs falling due" on one axis.
-- All relationships are single direction with no bidirectional filters. Measures live in one table per report page (`_Overview`, `_Action`, `_Trends`, `_DataHealth`), so whoever maintains a page finds its logic in one place.
+- All relationships are single direction except one: the `KPIFilter` bridge to Tickets is **Both**, so clicking a KPI (a ticket can count towards several) filters the page. It's isolated, so there are no ambiguous filter paths. Measures live in one table per report page (`_Overview`, `_Action`, `_Trends`), so whoever maintains a page finds its logic in one place.
 - Ageing is precomputed in PQ for slicer-friendly bands. Flow measures are in DAX.
 - Validation: `Scripts/Tools/expected_values.py` re-implements the logic in pandas. I reconciled every card against it, which is effectively a unit test for the report.
 
