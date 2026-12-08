@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Top 8 areas by overdue ERs (then total), overdue share in red. Fields: DimAsset[Area], [Event Reports], [Overdue ERs]. Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
+  "description": "Top 8 areas by overdue ERs (then total), overdue share in red. Fields: DimAsset[Area], [Event Reports], [Overdue ERs]. Tooltip: named fields only (Deneb > Settings > Tooltips on). Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
   "data": {
     "name": "dataset"
   },
@@ -67,7 +67,6 @@
       "mark": {
         "type": "bar",
         "cornerRadius": 0,
-        "tooltip": true,
         "height": {
           "band": 0.62
         },
@@ -124,7 +123,27 @@
             "value": 0.3
           },
           "value": 1
-        }
+        },
+        "tooltip": [
+          {
+            "field": "Area",
+            "type": "nominal"
+          },
+          {
+            "field": "Status",
+            "type": "nominal"
+          },
+          {
+            "field": "Count",
+            "type": "quantitative",
+            "title": "ERs"
+          },
+          {
+            "field": "Event Reports",
+            "type": "quantitative",
+            "title": "All ERs in area"
+          }
+        ]
       },
       "params": [
         {

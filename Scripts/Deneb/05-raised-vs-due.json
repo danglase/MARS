@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "ERs raised vs ERs falling due per week, one shared axis (no dual axis). Fields: DimDate[Week Start], [Event Reports], [ERs Due], [As Of Date]. Raised stops at the as-of week (future weeks can't have raised tickets). Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
+  "description": "ERs raised vs ERs falling due per week, one shared axis (no dual axis). Fields: DimDate[Week Start], [Event Reports], [ERs Due], [As Of Date]. Raised stops at the as-of week (future weeks can't have raised tickets). Tooltip: named fields only (Deneb > Settings > Tooltips on). Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
   "data": {
     "name": "dataset"
   },
@@ -118,7 +118,6 @@
         "filled": true,
         "size": 64,
         "opacity": 1,
-        "tooltip": true,
         "cursor": "pointer"
       },
       "encoding": {
@@ -152,7 +151,24 @@
             "value": 0.3
           },
           "value": 1
-        }
+        },
+        "tooltip": [
+          {
+            "field": "Week Start",
+            "type": "temporal",
+            "title": "Week of",
+            "format": "%d %b"
+          },
+          {
+            "field": "Series",
+            "type": "nominal",
+            "title": "Line"
+          },
+          {
+            "field": "ERs",
+            "type": "quantitative"
+          }
+        ]
       },
       "params": [
         {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Where each recurring theme lands. Sequential single-hue Mars-blue ramp. Fields: Tickets[Theme], DimAsset[Department], [Issues]. Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
+  "description": "Where each recurring theme lands. Sequential single-hue Mars-blue ramp. Fields: Tickets[Theme], DimAsset[Department], [Issues]. Tooltip: named fields only (Deneb > Settings > Tooltips on). Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
   "data": {
     "name": "dataset"
   },
@@ -46,7 +46,6 @@
       "mark": {
         "type": "rect",
         "cornerRadius": 4,
-        "tooltip": true,
         "cursor": "pointer"
       },
       "encoding": {
@@ -84,7 +83,21 @@
             "value": 0.3
           },
           "value": 1
-        }
+        },
+        "tooltip": [
+          {
+            "field": "Theme",
+            "type": "nominal"
+          },
+          {
+            "field": "Department",
+            "type": "nominal"
+          },
+          {
+            "field": "Issues",
+            "type": "quantitative"
+          }
+        ]
       },
       "params": [
         {

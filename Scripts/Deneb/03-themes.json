@@ -1,6 +1,6 @@
 {
   "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Recurring themes (2+ issues sharing a root cause). Fields: Tickets[Theme], [Issues]. Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
+  "description": "Recurring themes (2+ issues sharing a root cause). Fields: Tickets[Theme], [Issues]. Tooltip: named fields only (Deneb > Settings > Tooltips on). Interactivity: hover outlines a mark; with Deneb > Settings > Cross-filtering on, click to filter the page and the rest fade.",
   "data": {
     "name": "dataset"
   },
@@ -41,7 +41,6 @@
       "mark": {
         "type": "bar",
         "color": "#0000A0",
-        "tooltip": true,
         "height": {
           "band": 0.62
         },
@@ -70,7 +69,18 @@
             "value": 0.3
           },
           "value": 1
-        }
+        },
+        "tooltip": [
+          {
+            "field": "Theme",
+            "type": "nominal"
+          },
+          {
+            "field": "Issues",
+            "type": "quantitative",
+            "title": "Issues (ERs + abnormalities)"
+          }
+        ]
       },
       "params": [
         {

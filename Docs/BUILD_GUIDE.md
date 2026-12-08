@@ -96,7 +96,7 @@ Design rules, palette and layout are in `Docs/DESIGN.md`. Target look: `Images/M
 5. In the Deneb editor's **Settings** tab, turn on **Cross-filtering** (and **Cross-highlighting** if you want other visuals to highlight it). Every spec is already set up for it:
    - **Hover:** the mark under the pointer gets an ink outline.
    - **Click:** the clicked mark filters the rest of the page, and every other mark in the chart fades to 30%. Ctrl+click adds more. Click empty space to clear.
-   - Tooltips work through `"tooltip": true`.
+   - **Tooltips:** turn on **Tooltips** in the same Settings tab. Each spec names its tooltip fields, so only the useful ones show (no internal fields such as Rank).
 
 | Spec file (paste from `Scripts/Deneb/`) | Page | Fields to drag in (exact names) | Card title / subtitle |
 |---|---|---|---|
