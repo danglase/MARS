@@ -58,24 +58,12 @@
       "*": {
         "background": [
           {
-            "show": true,
-            "color": {
-              "solid": {
-                "color": "#FFFFFF"
-              }
-            },
-            "transparency": 0
+            "show": false
           }
         ],
         "border": [
           {
-            "show": true,
-            "color": {
-              "solid": {
-                "color": "#E4E4F0"
-              }
-            },
-            "radius": 8
+            "show": false
           }
         ],
         "dropShadow": [
@@ -252,6 +240,28 @@
                 "color": "#1A1A40"
               }
             }
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E4E4F0"
+              }
+            },
+            "radius": 6
           }
         ]
       }
