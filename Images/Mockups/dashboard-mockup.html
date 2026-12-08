@@ -72,6 +72,20 @@
   .st{font-weight:600} .st.crit{color:var(--critical)} .st.good{color:var(--good)}
   td.stale{background:#FFF1E0}
   .none{color:#B0B0C4}
+  .md{grid-template-columns:736px 1fr}
+  tr.sel td{background:#E6E6F5}
+  tr.sel td.num.t3{background:#FFE2DB}
+  .detail{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+  .dhead{display:flex;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+  .dhead .id{font-size:20px;font-weight:700;color:var(--mars-blue)}
+  .dhead .st{font-size:12px}
+  .dhead .late{margin-left:auto;font-size:12px;color:var(--ink-2)}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:12px;padding:4px 0 6px}
+  .facts span{display:block;color:var(--ink-2);font-size:10.5px}
+  .facts b{font-weight:600}
+  .detail h3{font-size:11px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+  .detail .txt{font-size:12px;line-height:1.45;color:var(--ink)}
+  .detail .hint{margin-top:auto;font-size:11px;color:#9A9AB4}
 </style>
 </head>
 <body>
@@ -173,6 +187,63 @@
           <tr><td><b>ER-43</b></td><td><span class="st good">✓ Work started</span></td><td>Medium</td><td>Dry Process - Line A</td><td>Line A Drying</td><td>15 Feb</td><td class="num"></td><td>GenericUser</td><td class="num">1</td><td class="sum">Gradual build up of fines and tallow/coating in the LNA rot…</td><td class="sum">I will pass this on to Jen, as Jen is looking at placin…</td></tr>
         </tbody>
       </table>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= PAGE 2 (variant): ACTION LIST, TABLE + DETAIL PANEL ======================= -->
+<div class="page pA">
+  <header>
+    <img class="logo" src="../Brand/mars-logo-white.png" alt="Mars"><h1>Events Report</h1>
+    <nav><span>Overview</span><span class="on">Action list</span><span>Trends &amp; themes</span></nav>
+    <span class="asof">Data as at 14 Feb 2024</span>
+  </header>
+  <div class="filters">
+    <div class="f"><span><b>Week</b>All</span>▾</div>
+    <div class="f"><span><b>Department</b>All</span>▾</div>
+    <div class="f"><span><b>Area</b>All</span>▾</div>
+    <div class="f"><span><b>Priority</b>All</span>▾</div>
+    <div class="seg"><span class="on">All actions</span><span>Overdue</span><span>Overdue, no update</span><span>Due in 7 days</span><span>High priority</span></div>
+  </div>
+  <section class="row md">
+    <div class="card"><h2>Overdue &amp; due-soon actions – All areas</h2><p class="sub">35 actions · most days late first · click a row for its details</p>
+      <table class="act">
+        <colgroup><col style="width:84px"><col style="width:108px"><col style="width:62px"><col style="width:122px"><col style="width:112px"><col style="width:54px"><col style="width:44px"><col style="width:84px"><col></colgroup>
+        <thead><tr><th>Ticket</th><th>Status</th><th>Priority</th><th>Area</th><th>Equipment</th><th>Due</th><th class="num">Late</th><th>Updated by</th><th class="num">Idle</th></tr></thead>
+        <tbody>
+          <tr class="sel"><td><b>ER-13</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>Line 7 Process</td><td>Jerky Batching</td><td>20 Jan</td><td class="num t3">25</td><td>Chris</td><td class="num">2</td></tr>
+          <tr><td><b>ER-2</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>LBL Pack 6</td><td>Pack 6 Palletiser</td><td>26 Jan</td><td class="num t3">19</td><td>Jared</td><td class="num stale">24</td></tr>
+          <tr><td><b>ER-30</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>Line 7 Process</td><td>Jerky Oven</td><td>28 Jan</td><td class="num t3">17</td><td>Leon</td><td class="num stale">22</td></tr>
+          <tr><td><b>ER-34</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>SBL Pack 3</td><td>Pack 3 Bagger</td><td>29 Jan</td><td class="num t3">16</td><td>Graham</td><td class="num">2</td></tr>
+          <tr><td><b>ER-11</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>SBL Pack 2</td><td>Pack 2 Bagger</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td class="num">2</td></tr>
+          <tr><td><b>ER-16</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>SBL Pack 1</td><td>Pack 1 Baler</td><td>31 Jan</td><td class="num t2">14</td><td>Chris</td><td class="num">2</td></tr>
+          <tr><td><b>ER-6</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>DMH</td><td>Micros Outfeed</td><td>31 Jan</td><td class="num t2">14</td><td>Jason</td><td class="num stale">8</td></tr>
+          <tr><td><b>ER-49</b></td><td><span class="st crit">● Overdue</span></td><td>Low</td><td>SBL Pack 1</td><td>Pack 1 Bagger</td><td>01 Feb</td><td class="num t2">13</td><td>Chris</td><td class="num">2</td></tr>
+          <tr><td><b>ER-61</b></td><td><span class="st crit">● Overdue</span></td><td>High</td><td>DMH</td><td>Micros Infeed</td><td>03 Feb</td><td class="num t2">11</td><td>Cameron</td><td class="num stale">8</td></tr>
+          <tr><td><b>ER-66</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>Dry Process - Line B</td><td>Line B Drying</td><td>05 Feb</td><td class="num t2">9</td><td>Dane</td><td class="num">2</td></tr>
+          <tr><td><b>ER-75</b></td><td><span class="st crit">● Overdue</span></td><td>High</td><td>SBL Pack 3</td><td>Pack 3 Infeed</td><td>06 Feb</td><td class="num t2">8</td><td>GenericUser</td><td class="num">1</td></tr>
+          <tr><td><b>ER-86</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>Dry Process - Line A</td><td>Line A Extrusion</td><td>06 Feb</td><td class="num t2">8</td><td>GenericUser</td><td class="num">1</td></tr>
+          <tr><td><b>ER-77</b></td><td><span class="st crit">● Overdue</span></td><td>High</td><td>Extrusion</td><td>Extrusion</td><td>07 Feb</td><td class="num t1">7</td><td>Tim</td><td class="num">2</td></tr>
+          <tr><td><b>ER-17</b></td><td><span class="st crit">● Overdue</span></td><td>Not set</td><td>SBL Pack 1</td><td>Pack 1 Baler</td><td>08 Feb</td><td class="num t1">6</td><td>Stephanie</td><td class="num stale">26</td></tr>
+          <tr><td><b>DEFECT-72</b></td><td><span class="st crit">● Overdue</span></td><td>n/a</td><td>LBL Pack 5</td><td>Pack 5 Palletiser</td><td>12 Feb</td><td class="num t1">2</td><td>Michael</td><td class="num">2</td></tr>
+          <tr><td><b>ER-105</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>Line 7 Pack</td><td>C&amp;T Pack Area - G…</td><td>12 Feb</td><td class="num t1">2</td><td>Tim</td><td class="num">2</td></tr>
+          <tr><td><b>ER-76</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>IMS</td><td>IMS Pack conveyors</td><td>12 Feb</td><td class="num t1">2</td><td>Leon</td><td class="num">1</td></tr>
+          <tr><td><b>ER-54</b></td><td><span class="st crit">● Overdue</span></td><td>Medium</td><td>Extrusion</td><td>Extrusion</td><td>13 Feb</td><td class="num t1">1</td><td>Jason</td><td class="num">6</td></tr>
+          <tr><td><b>ER-47</b></td><td><span class="st">Open</span></td><td>Medium</td><td>Dry Process - Line B</td><td>Line B Extrusion</td><td>14 Feb</td><td class="num"></td><td>Crystal</td><td class="num stale">13</td></tr>
+          <tr><td><b>ER-45</b></td><td><span class="st">Open</span></td><td>Medium</td><td>Dry Process - Line B</td><td>Line B Extrusion</td><td>15 Feb</td><td class="num"></td><td>GenericUser</td><td class="num">1</td></tr>
+          <tr><td><b>ER-53</b></td><td><span class="st">Open</span></td><td>Medium</td><td>SBL Pack 3</td><td>Pack 3 Bagger</td><td>15 Feb</td><td class="num"></td><td>Crystal</td><td class="num stale">13</td></tr>
+          <tr><td><b>ER-43</b></td><td><span class="st good">✓ Work started</span></td><td>Medium</td><td>Dry Process - Line A</td><td>Line A Drying</td><td>15 Feb</td><td class="num"></td><td>GenericUser</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card detail">
+      <div class="dhead"><span class="id">ER-13</span><span class="st crit">● Overdue</span><span class="late">25 days late</span></div>
+      <div class="facts"><div><span>Area</span><b>Line 7 Process</b></div><div><span>Equipment</span><b>Jerky Batching</b></div><div><span>Priority</span><b>Not set</b></div><div><span>Reported by</span><b>Stephanie</b></div><div><span>Created</span><b>18 Jan 2024 01:28</b></div><div><span>Due</span><b>20 Jan 2024</b></div><div><span>Last update by</span><b>Chris</b></div><div><span>Idle</span><b>2 days</b></div></div>
+      <h3>Summary</h3>
+      <p class="txt">When removing clamp to remove infeed elbow on pipe work to lung stuff 3 the operator has lost grip of the elbow and dropped it into the lung stuffer. The lung stuffer needs to be running very slowly while the cleaning process takes place. When the operator lost grip on the elbow it has fallen into the lung stuffer and gone through the screws resulting in a damaged drive mechanism on the Augr, damaged flights and a damaged infeed elbow on pipe work. Operator instantly looked for Estop, when couldn&#x27;t find one was turned off at switch.</p>
+      <h3>Latest comment</h3>
+      <p class="txt">New drive end sections manufactured by Buttler Eng. Damaged drive ends cut out, screw sections aligned and welded in new ends. Special tooling manufactured to hold augers in lathe and achieve correct alignment. Rest of damaged screw flutes repaired as good as possible/ not perfect but will run with no issues. New auger section being quoted for long term repair. Machining and labor cost in excess of $10k Engineering to follow up modifications to the feed pipe to prevent re occurrence. Currently running with the potential for the same outcome.</p>
+      <p class="hint">Click another row to switch · click the same row again to clear</p>
     </div>
   </section>
 </div>
