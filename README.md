@@ -12,7 +12,7 @@ MARS/
 ├── Scripts/
 │   ├── Deneb/     Paste-ready Vega-Lite specs, one per chart (config included)
 │   ├── DAX/       measures.dax
-│   ├── PowerQuery/ 00_Parameters.m … 03_Dimensions.m
+│   ├── PowerQuery/ 00_Parameters.m … 04_KPIFilter.m
 │   ├── Theme/     mars-er-theme.json
 │   └── Tools/     Helper scripts (validation, sample data, renders, backgrounds)
 └── Docs/          BUILD_GUIDE, DESIGN, INTERVIEW_NOTES, LAYOUT

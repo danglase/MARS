@@ -8,7 +8,7 @@
 //    Load; repeat for _Action, _Trends, _DataHealth. (Delete each "Column1"
 //    after the measures are in.)
 // 2. View > DAX query view > New query. Paste this whole file.
-// 3. Click "Update model: Add 35 new measures" (the grey link above DEFINE),
+// 3. Click "Update model: Add 36 new measures" (the grey link above DEFINE),
 //    or click Run first to check the numbers in the EVALUATE result
 //    against Data/expected-values.txt.
 // 4. Number formats can't be set from a query: set the two % measures to
@@ -88,6 +88,14 @@ DEFINE
 
     MEASURE '_Overview'[KPI New Subtitle] =
     "Last week " & [New ERs Last Week] & " vs 4-wk avg " & FORMAT ( [New ERs Prior 4 Wk Avg], "0.0" )
+
+    // "Showing: Overdue ERs" under the KPI row while a KPI button is active
+    MEASURE '_Overview'[KPI Filter Label] =
+    IF (
+        ISFILTERED ( KPIFilter[KPI] ),
+        "Showing: " & SELECTEDVALUE ( KPIFilter[KPI], "several KPIs" ),
+        "Showing: all ERs"
+    )
 
     // Background tint for Days Overdue (critical ramp, text stays ink colour)
     MEASURE '_Overview'[Days Overdue Colour] =
