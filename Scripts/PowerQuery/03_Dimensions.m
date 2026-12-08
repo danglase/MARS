@@ -42,7 +42,7 @@ let
     AddDowN  = Table.AddColumn(AddDow, "Weekday No", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
     AddRelW  = Table.AddColumn(AddDowN, "Weeks From As-Of", each
         Number.IntegerDivide(Duration.Days([Week Start] - AsOfWeek), 7), Int64.Type),
-    AddCur   = Table.AddColumn(AddRelW, "Is As-Of Week", each [Weeks From As-Of] = 0, type logical)
+    AddCur   = Table.AddColumn(AddRelW, "Is As-Of Week", each [#"Weeks From As-Of"] = 0, type logical)
 in
     AddCur
 
